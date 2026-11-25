@@ -61,7 +61,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Login | SharePlate</title>
+    <title>Login | Second Serve</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
@@ -94,7 +94,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         <div class="login-box">
 
-            <h2 class="text-center brand">SharePlate</h2>
+            <h2 class="text-center brand">Second Serve</h2>
 
             <h4 class="text-center mb-4">Welcome Back!</h4>
 

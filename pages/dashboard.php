@@ -38,7 +38,7 @@ $availableFood = $donation->countAvailable($userId);
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Donor Dashboard | SharePlate</title>
+    <title>Donor Dashboard | Second Serve</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
@@ -54,7 +54,7 @@ $availableFood = $donation->countAvailable($userId);
 
             <a class="navbar-brand fw-bold"
                href="../index.php">
-                SharePlate
+                Second Serve
             </a>
 
             <div class="ms-auto">
