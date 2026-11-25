@@ -12,7 +12,7 @@ $isLoggedIn = isset($_SESSION["user_id"]);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>SharePlate - Save Food, Share Hope</title>
+    <title>Second Serve - Save Food, Share Hope</title>
 
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
@@ -106,7 +106,7 @@ $isLoggedIn = isset($_SESSION["user_id"]);
     <div class="container">
 
         <a class="navbar-brand brand" href="index.php">
-            SharePlate
+            Second Serve
         </a>
 
         <button class="navbar-toggler"
@@ -188,7 +188,7 @@ $isLoggedIn = isset($_SESSION["user_id"]);
         <h1>Save Food, Share Hope.</h1>
 
         <p>
-            SharePlate connects people who have surplus food
+            Second Serve connects people who have surplus food
             with those who need it. Together, we can reduce
             food waste and build a caring community.
         </p>
@@ -223,7 +223,7 @@ $isLoggedIn = isset($_SESSION["user_id"]);
 
     <div class="text-center mb-4">
 
-        <h2 class="section-title">About SharePlate</h2>
+        <h2 class="section-title">About Second Serve</h2>
 
         <p class="text-secondary">
             Turning surplus food into shared opportunities.
@@ -236,7 +236,7 @@ $isLoggedIn = isset($_SESSION["user_id"]);
         <div class="col-md-9 text-center">
 
             <p>
-                SharePlate is a community-based food donation
+                Second Serve is a community-based food donation
                 platform. It helps restaurants, households and
                 other food donors share their surplus food with
                 people and organizations who need it.
@@ -319,12 +319,12 @@ $isLoggedIn = isset($_SESSION["user_id"]);
 
 <footer>
 
-    <h5>SharePlate</h5>
+    <h5>Second Serve</h5>
 
     <p class="mb-1">Save Food, Share Hope.</p>
 
     <small>
-        &copy; <?php echo date("Y"); ?> SharePlate.
+        &copy; <?php echo date("Y"); ?> Second Serve.
         All Rights Reserved.
     </small>
 
