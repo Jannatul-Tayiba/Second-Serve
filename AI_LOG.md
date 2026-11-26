@@ -5,7 +5,7 @@ This file records how I used AI tools in this project. For each big feature I wr
 ## 1. Project analysis
 - **Prompt:** I uploaded my proposal, technical document and source code to Claude and asked it to check which features are done, incomplete or pending.
 - **AI gave:** A list of completed and missing features, and differences between the document and the code.
-- **What I changed and why:** [Write what you decided, for example: I decided to keep Bootstrap because my teacher requires Bootstrap or Tailwind.]
+- **What I changed and why:** I decided to keep Bootstrap because my teacher requires Bootstrap or Tailwind and my code already uses it. I also decided to rename the project from SharePlate to Second Serve.
 
 ## 2. Database schema fix
 - **Prompt:** Asked Claude to compare my exported database with the technical document.
@@ -15,7 +15,7 @@ This file records how I used AI tools in this project. For each big feature I wr
 ## 3. Renaming SharePlate to Second Serve
 - **Prompt:** Asked how to change the project name everywhere.
 - **AI gave:** Steps to use VS Code Replace in Files.
-- **What I changed and why:** [Write what you checked, for example: I turned on Match Case so `shareplate_db` was not changed by mistake.]
+- **What I changed and why:** I turned on Match Case so `shareplate_db` was not changed by mistake, then checked the pages in my browser.
 
 ## Features built without AI
 - [To be decided and written here before submission.]
