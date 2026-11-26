@@ -17,5 +17,10 @@ This file records how I used AI tools in this project. For each big feature I wr
 - **AI gave:** Steps to use VS Code Replace in Files.
 - **What I changed and why:** I turned on Match Case so `shareplate_db` was not changed by mistake, then checked the pages in my browser.
 
+## 4. Profile page (edit info and change password)
+- **Prompt:** Asked Claude to build the profile page for donors and recipients, with form checks and safe password change.
+- **AI gave:** `findById`, `updateProfile` and `updatePassword` in `User.php`, the full `profile.php`, and profile links on the dashboard and find-food page.
+- **What I changed and why:** [Write what you tested or changed, for example: I tested a wrong current password and a short new password. I checked in phpMyAdmin that the new password is saved as a hash.]
+  
 ## Features built without AI
 - [To be decided and written here before submission.]
