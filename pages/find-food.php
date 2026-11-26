@@ -82,12 +82,21 @@ $donations = $donation->getAvailableDonations();
 
 <div class="container page-container">
 
-    <div class="mb-4">
-        <h2 class="page-title">Find Available Food</h2>
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
 
-        <p class="text-muted">
-            Discover food shared by generous people in your community.
-        </p>
+        <div>
+            <h2 class="page-title">Find Available Food</h2>
+
+            <p class="text-muted mb-0">
+                Discover food shared by generous people in your community.
+            </p>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="profile.php" class="btn btn-outline-success btn-sm">My Profile</a>
+            <a href="../logout.php" class="btn btn-outline-secondary btn-sm">Logout</a>
+        </div>
+
     </div>
 
     <!-- Search Box -->

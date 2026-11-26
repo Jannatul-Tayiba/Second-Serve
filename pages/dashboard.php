@@ -63,6 +63,11 @@ $availableFood = $donation->countAvailable($userId);
                     Hello, <?= htmlspecialchars($_SESSION["user_name"]) ?>
                 </span>
 
+                <a href="profile.php"
+                    class="btn btn-outline-light btn-sm me-2">
+                    My Profile
+                </a>
+
                 <a href="../logout.php"
                    class="btn btn-light btn-sm">
                     Logout
