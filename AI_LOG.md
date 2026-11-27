@@ -21,6 +21,16 @@ This file records how I used AI tools in this project. For each big feature I wr
 - **Prompt:** Asked Claude to build the profile page for donors and recipients, with form checks and safe password change.
 - **AI gave:** `findById`, `updateProfile` and `updatePassword` in `User.php`, the full `profile.php`, and profile links on the dashboard and find-food page.
 - **What I changed and why:** [Write what you tested or changed, for example: I tested a wrong current password and a short new password. I checked in phpMyAdmin that the new password is saved as a hash.]
+
+## 5. My Requests page and cancel request
+- **Prompt:** Asked Claude to build the My Requests page so a recipient can see request status and cancel a pending request without reloading.
+- **AI gave:** Two new functions in `DonationRequest.php`, the new `api/cancel-request.php`, the full `my-requests.php`, and a link on the find-food page.
+- **What I changed and why:** [Write what you tested, for example: I tried cancelling an approved request to check it is refused, and checked the status in phpMyAdmin.]
   
+## 6. Search, category filter and pagination on Find Food
+- **Prompt:** Asked Claude to add search by name, category and location, a category filter, and pagination with 10 items per page on the Find Food page.
+- **AI gave:** Four new functions in `Donation.php` (`getCategories`, `buildAvailableFilter`, `countAvailableDonations`, `searchAvailableDonations`) and a new `find-food.php`.
+  
+- **What I changed and why:** The old search only hid cards in the browser, so it would only search the current page after pagination. I replaced it with a server-side search using a GET form. [Write what you tested, for example: I added 12 test rows to check page 2 and the "no results" message.]
 ## Features built without AI
 - [To be decided and written here before submission.]
