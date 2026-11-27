@@ -1,12 +1,16 @@
-
 <?php
+
 session_start();
 
 require_once "../config/database.php";
 require_once "../classes/Donation.php";
 
 // Only recipients can access this page
-if (!isset($_SESSION['user_id']) || !isset($_SESSION['user_role']) || $_SESSION['user_role'] !== 'recipient') {
+if (
+    !isset($_SESSION['user_id']) ||
+    !isset($_SESSION['user_role']) ||
+    $_SESSION['user_role'] !== 'recipient'
+) {
     header("Location: login.php");
     exit;
 }
@@ -16,8 +20,70 @@ $conn = $database->connect();
 
 $donation = new Donation($conn);
 
-// Get available donations
-$donations = $donation->getAvailableDonations();
+// Values from the search form (they travel in the address bar)
+$search = mb_substr(trim($_GET['search'] ?? ''), 0, 100);
+$categoryId = (int) ($_GET['category'] ?? 0);
+$page = max(1, (int) ($_GET['page'] ?? 1));
+$perPage = 10;
+
+$donations = [];
+$categories = [];
+$totalItems = 0;
+$totalPages = 1;
+$error = "";
+
+try {
+
+    $categories = $donation->getCategories();
+
+    $totalItems = $donation->countAvailableDonations($search, $categoryId);
+
+    $totalPages = max(1, (int) ceil($totalItems / $perPage));
+
+    // If someone types a page number that is too big, show the last page
+    if ($page > $totalPages) {
+        $page = $totalPages;
+    }
+
+    $offset = ($page - 1) * $perPage;
+
+    $donations = $donation->searchAvailableDonations(
+        $search,
+        $categoryId,
+        $perPage,
+        $offset
+    );
+
+} catch (PDOException $e) {
+
+    error_log("Find food error: " . $e->getMessage());
+    $error = "Something went wrong. Please try again.";
+}
+
+// Make a page link that keeps the search words and the category
+function pageUrl($page, $search, $categoryId) {
+
+    $params = [];
+
+    if ($search !== '') {
+        $params['search'] = $search;
+    }
+
+    if ($categoryId > 0) {
+        $params['category'] = $categoryId;
+    }
+
+    $params['page'] = $page;
+
+    return "find-food.php?" . http_build_query($params);
+}
+
+// Numbers for the "Showing 1-10 of 23" text
+$startItem = $totalItems > 0 ? (($page - 1) * $perPage) + 1 : 0;
+$endItem = min($page * $perPage, $totalItems);
+
+$hasFilter = ($search !== '' || $categoryId > 0);
+
 ?>
 
 <!DOCTYPE html>
@@ -66,10 +132,6 @@ $donations = $donation->getAvailableDonations();
             font-size: 13px;
         }
 
-        .search-box {
-            max-width: 450px;
-        }
-
         .request-form {
             border-top: 1px solid #eee;
             padding-top: 15px;
@@ -93,23 +155,69 @@ $donations = $donation->getAvailableDonations();
         </div>
 
         <div class="d-flex gap-2">
+            <a href="my-requests.php" class="btn btn-outline-success btn-sm">My Requests</a>
             <a href="profile.php" class="btn btn-outline-success btn-sm">My Profile</a>
             <a href="../logout.php" class="btn btn-outline-secondary btn-sm">Logout</a>
         </div>
 
     </div>
 
-    <!-- Search Box -->
-    <div class="mb-4 search-box">
-        <input type="text"
-               id="searchInput"
-               class="form-control"
-               placeholder="Search food by name, category or location...">
-    </div>
+    <!-- Search and category filter -->
+    <form method="GET" action="find-food.php" class="row g-2 mb-4">
 
-    <!-- Food Cards -->
+        <div class="col-12 col-md-5">
+            <input type="text"
+                   name="search"
+                   class="form-control"
+                   maxlength="100"
+                   placeholder="Search by food name, category or location..."
+                   value="<?= htmlspecialchars($search) ?>">
+        </div>
+
+        <div class="col-12 col-md-4">
+            <select name="category" class="form-select">
+
+                <option value="0">All categories</option>
+
+                <?php foreach ($categories as $cat): ?>
+                    <option value="<?= (int) $cat['id'] ?>"
+                        <?= $categoryId === (int) $cat['id'] ? 'selected' : '' ?>>
+                        <?= htmlspecialchars($cat['category_name']) ?>
+                    </option>
+                <?php endforeach; ?>
+
+            </select>
+        </div>
+
+        <div class="col-12 col-md-3 d-flex gap-2">
+
+            <button type="submit" class="btn btn-success flex-fill">
+                Search
+            </button>
+
+            <?php if ($hasFilter): ?>
+                <a href="find-food.php" class="btn btn-outline-secondary">
+                    Clear
+                </a>
+            <?php endif; ?>
+
+        </div>
+
+    </form>
+
+    <?php if ($error): ?>
+        <div class="alert alert-danger">
+            <?= htmlspecialchars($error) ?>
+        </div>
+    <?php endif; ?>
+
     <?php if (count($donations) > 0): ?>
 
+        <p class="text-muted">
+            Showing <?= $startItem ?>-<?= $endItem ?> of <?= $totalItems ?> foods
+        </p>
+
+        <!-- Food Cards -->
         <div class="row g-4" id="foodContainer">
 
             <?php foreach ($donations as $item): ?>
@@ -222,13 +330,53 @@ $donations = $donation->getAvailableDonations();
 
         </div>
 
-        <p id="noResults"
-           class="alert alert-warning text-center mt-4"
-           style="display:none;">
-            No matching food found.
-        </p>
+        <!-- Pagination -->
+        <?php if ($totalPages > 1): ?>
 
-    <?php else: ?>
+            <nav aria-label="Food pages" class="mt-4">
+
+                <ul class="pagination justify-content-center flex-wrap">
+
+                    <li class="page-item <?= $page <= 1 ? 'disabled' : '' ?>">
+                        <a class="page-link"
+                           href="<?= htmlspecialchars(pageUrl(max(1, $page - 1), $search, $categoryId)) ?>">
+                            Previous
+                        </a>
+                    </li>
+
+                    <?php for ($p = max(1, $page - 2); $p <= min($totalPages, $page + 2); $p++): ?>
+                        <li class="page-item <?= $p === $page ? 'active' : '' ?>">
+                            <a class="page-link"
+                               href="<?= htmlspecialchars(pageUrl($p, $search, $categoryId)) ?>">
+                                <?= $p ?>
+                            </a>
+                        </li>
+                    <?php endfor; ?>
+
+                    <li class="page-item <?= $page >= $totalPages ? 'disabled' : '' ?>">
+                        <a class="page-link"
+                           href="<?= htmlspecialchars(pageUrl(min($totalPages, $page + 1), $search, $categoryId)) ?>">
+                            Next
+                        </a>
+                    </li>
+
+                </ul>
+
+            </nav>
+
+        <?php endif; ?>
+
+    <?php elseif ($hasFilter): ?>
+
+        <div class="alert alert-warning text-center p-4">
+            <h5>No matching food found.</h5>
+            <p class="mb-2">Try different words or another category.</p>
+            <a href="find-food.php" class="btn btn-outline-secondary btn-sm">
+                Clear search
+            </a>
+        </div>
+
+    <?php elseif (!$error): ?>
 
         <div class="alert alert-info text-center p-5">
             <h5>No Available Food Yet!</h5>
@@ -244,46 +392,9 @@ $donations = $donation->getAvailableDonations();
 </div>
 
 
-<!-- JavaScript: Search and Food Request -->
+<!-- JavaScript: Food Request -->
 
 <script>
-
-// Search food
-const searchInput = document.getElementById("searchInput");
-
-if (searchInput) {
-
-    searchInput.addEventListener("input", function() {
-
-        const searchValue = this.value.toLowerCase();
-        const foodItems = document.querySelectorAll(".food-item");
-
-        let visibleCount = 0;
-
-        foodItems.forEach(function(item) {
-
-            const foodText = item.textContent.toLowerCase();
-
-            if (foodText.includes(searchValue)) {
-                item.style.display = "";
-                visibleCount++;
-            } else {
-                item.style.display = "none";
-            }
-
-        });
-
-        const noResults = document.getElementById("noResults");
-
-        if (noResults) {
-            noResults.style.display =
-                visibleCount === 0 ? "block" : "none";
-        }
-
-    });
-
-}
-
 
 // Submit food request using Fetch API
 const requestForms = document.querySelectorAll(".request-form");
