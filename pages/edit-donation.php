@@ -97,23 +97,38 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         } else {
 
-            $result = $donation->updateDonation(
-                $donationId,
-                $userId,
+            // Freshness Guard: counted from the time the food was first posted,
+            // so editing cannot be used to make the food last longer
+            $freshnessError = $donation->checkFreshness(
                 $categoryId,
-                $foodName,
-                $quantity,
-                $location,
-                $pickupTime,
                 $expiryTime,
-                $description
+                strtotime($item['created_at'])
             );
 
-            if ($result) {
-                header("Location: my-donations.php");
-                exit;
+            if ($freshnessError !== "") {
+
+                $error = $freshnessError;
+
             } else {
-                $error = "No changes were saved, or this donation can no longer be edited.";
+
+                $result = $donation->updateDonation(
+                    $donationId,
+                    $userId,
+                    $categoryId,
+                    $foodName,
+                    $quantity,
+                    $location,
+                    $pickupTime,
+                    $expiryTime,
+                    $description
+                );
+
+                if ($result) {
+                    header("Location: my-donations.php");
+                    exit;
+                } else {
+                    $error = "No changes were saved, or this donation can no longer be edited.";
+                }
             }
         }
     }
@@ -200,6 +215,7 @@ function formValue($field, $item) {
                         <option value="<?php echo $category['id']; ?>"
                             <?php echo (($_POST['category_id'] ?? $item['category_id']) == $category['id']) ? 'selected' : ''; ?>>
                             <?php echo htmlspecialchars($category['category_name']); ?>
+                            (max <?php echo (int) $category['max_safe_hours']; ?> hours)
                         </option>
                     <?php endforeach; ?>
 

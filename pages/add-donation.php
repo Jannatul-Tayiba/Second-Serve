@@ -72,21 +72,35 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $error = "Invalid food category.";
         } else {
 
-            $result = $donation->createDonation(
-                $_SESSION['user_id'],
+            // Freshness Guard: the expiry must be within the safe time of this category
+            $freshnessError = $donation->checkFreshness(
                 $categoryId,
-                $foodName,
-                $quantity,
-                $location,
-                $pickupTime,
                 $expiryTime,
-                $description
+                time()
             );
 
-            if ($result) {
-                $success = "Food donation added successfully!";
+            if ($freshnessError !== "") {
+
+                $error = $freshnessError;
+
             } else {
-                $error = "Something went wrong. Please try again.";
+
+                $result = $donation->createDonation(
+                    $_SESSION['user_id'],
+                    $categoryId,
+                    $foodName,
+                    $quantity,
+                    $location,
+                    $pickupTime,
+                    $expiryTime,
+                    $description
+                );
+
+                if ($result) {
+                    $success = "Food donation added successfully!";
+                } else {
+                    $error = "Something went wrong. Please try again.";
+                }
             }
         }
     }
@@ -183,6 +197,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         <option value="<?php echo $category['id']; ?>"
                             <?php echo (($_POST['category_id'] ?? '') == $category['id']) ? 'selected' : ''; ?>>
                             <?php echo htmlspecialchars($category['category_name']); ?>
+                            (max <?php echo (int) $category['max_safe_hours']; ?> hours)
                         </option>
                     <?php endforeach; ?>
 

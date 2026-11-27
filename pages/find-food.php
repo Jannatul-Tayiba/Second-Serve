@@ -264,6 +264,15 @@ $hasFilter = ($search !== '' || $categoryId > 0);
                             </p>
 
                             <p>
+                                <strong>Time Left:</strong>
+                                <span class="countdown fw-semibold"
+                                      data-expiry="<?php echo (int) strtotime($item['expiry_time']); ?>">
+                                    Calculating...
+                                </span>
+                            </p>
+
+
+                            <p>
                                 <?php echo htmlspecialchars($item['description'] ?? 'No description'); ?>
                             </p>
 
@@ -395,6 +404,39 @@ $hasFilter = ($search !== '' || $categoryId > 0);
 <!-- JavaScript: Food Request -->
 
 <script>
+
+    // Freshness Guard: live countdown to the expiry time on every food card
+function updateCountdowns() {
+
+    const now = Math.floor(Date.now() / 1000);
+
+    document.querySelectorAll(".countdown").forEach(function(element) {
+
+        const secondsLeft = parseInt(element.dataset.expiry, 10) - now;
+
+        // Expired food is hidden automatically
+        if (secondsLeft <= 0) {
+            element.closest(".food-item").style.display = "none";
+            return;
+        }
+
+        const hours = Math.floor(secondsLeft / 3600);
+        const minutes = Math.floor((secondsLeft % 3600) / 60);
+        const seconds = secondsLeft % 60;
+
+        element.textContent = hours + "h " + minutes + "m " + seconds + "s";
+
+        // Red when less than 1 hour is left
+        if (secondsLeft < 3600) {
+            element.className = "countdown fw-semibold text-danger";
+        } else {
+            element.className = "countdown fw-semibold text-success";
+        }
+    });
+}
+
+updateCountdowns();
+setInterval(updateCountdowns, 1000);
 
 // Submit food request using Fetch API
 const requestForms = document.querySelectorAll(".request-form");
