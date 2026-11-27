@@ -169,5 +169,123 @@ class Donation {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    // Get all categories (for the filter dropdown)
+    public function getCategories() {
+
+        $query = "SELECT id, category_name
+                  FROM categories
+                  ORDER BY category_name ASC";
+
+        $stmt = $this->conn->prepare($query);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+
+    // Build the WHERE part for the search box and category filter
+    private function buildAvailableFilter($search, $categoryId) {
+
+        // Food must be available, not expired and still in stock
+        $where = "donations.status = 'available'
+                  AND donations.expiry_time > NOW()
+                  AND donations.quantity > 0";
+
+        $params = [];
+
+        // Search in food name, category name and location
+        if ($search !== "") {
+
+            // Escape % and _ so they are searched as normal letters
+            $safe = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
+            $like = "%" . $safe . "%";
+
+            $where .= " AND (donations.food_name LIKE :s1
+                        OR categories.category_name LIKE :s2
+                        OR donations.location LIKE :s3)";
+
+            $params[":s1"] = $like;
+            $params[":s2"] = $like;
+            $params[":s3"] = $like;
+        }
+
+        // Filter by one category
+        if ($categoryId > 0) {
+
+            $where .= " AND donations.category_id = :category_id";
+
+            $params[":category_id"] = $categoryId;
+        }
+
+        return [$where, $params];
+    }
+
+
+    // Count how many donations match the search and filter
+    public function countAvailableDonations($search, $categoryId) {
+
+        list($where, $params) = $this->buildAvailableFilter($search, $categoryId);
+
+        $query = "SELECT COUNT(*)
+                  FROM donations
+                  JOIN categories
+                  ON donations.category_id = categories.id
+                  WHERE " . $where;
+
+        $stmt = $this->conn->prepare($query);
+
+        foreach ($params as $key => $value) {
+            $stmt->bindValue(
+                $key,
+                $value,
+                is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR
+            );
+        }
+
+        $stmt->execute();
+
+        return (int) $stmt->fetchColumn();
+    }
+
+
+    // Get one page of available donations (search + filter + pagination)
+    public function searchAvailableDonations($search, $categoryId, $limit, $offset) {
+
+        list($where, $params) = $this->buildAvailableFilter($search, $categoryId);
+
+        $query = "SELECT
+                    donations.*,
+                    categories.category_name,
+                    users.name AS donor_name
+                  FROM donations
+
+                  JOIN categories
+                  ON donations.category_id = categories.id
+
+                  JOIN users
+                  ON donations.user_id = users.id
+
+                  WHERE " . $where . "
+
+                  ORDER BY donations.created_at DESC
+                  LIMIT :limit OFFSET :offset";
+
+        $stmt = $this->conn->prepare($query);
+
+        foreach ($params as $key => $value) {
+            $stmt->bindValue(
+                $key,
+                $value,
+                is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR
+            );
+        }
+
+        $stmt->bindValue(":limit", (int) $limit, PDO::PARAM_INT);
+        $stmt->bindValue(":offset", (int) $offset, PDO::PARAM_INT);
+
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 
 }

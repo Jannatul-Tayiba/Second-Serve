@@ -142,5 +142,54 @@ class DonationRequest {
 
         return $stmt->fetch(PDO::FETCH_ASSOC) !== false;
     }
+
+        // Get all requests made by one recipient (newest first)
+    public function getRequestsByRecipient($recipientId) {
+
+        $query = "SELECT donation_requests.id,
+                         donation_requests.requested_quantity,
+                         donation_requests.message,
+                         donation_requests.status,
+                         donation_requests.created_at,
+                         donations.food_name,
+                         donations.location,
+                         donations.pickup_time,
+                         users.name AS donor_name
+                  FROM donation_requests
+                  JOIN donations
+                    ON donation_requests.donation_id = donations.id
+                  JOIN users
+                    ON donations.user_id = users.id
+                  WHERE donation_requests.recipient_id = :recipient_id
+                  ORDER BY donation_requests.created_at DESC";
+
+        $stmt = $this->conn->prepare($query);
+
+        $stmt->execute([
+            ':recipient_id' => $recipientId
+        ]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // Cancel a request (only the owner can cancel, only while pending)
+    public function cancelRequest($requestId, $recipientId) {
+
+        $query = "UPDATE " . $this->table . "
+                  SET status = 'cancelled'
+                  WHERE id = :id
+                  AND recipient_id = :recipient_id
+                  AND status = 'pending'";
+
+        $stmt = $this->conn->prepare($query);
+
+        $stmt->execute([
+            ':id' => $requestId,
+            ':recipient_id' => $recipientId
+        ]);
+
+        // true only if exactly one row was really changed
+        return $stmt->rowCount() > 0;
+    }
 }
 
