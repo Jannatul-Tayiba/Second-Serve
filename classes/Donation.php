@@ -288,4 +288,41 @@ class Donation {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    
+        // Freshness Guard: the expiry time must not be later than the safe time
+    // $startTime is the time the food was posted (a Unix timestamp)
+    // Returns an error message, or "" if everything is fine
+    public function checkFreshness($categoryId, $expiryTime, $startTime) {
+
+        $query = "SELECT category_name, max_safe_hours
+                  FROM categories
+                  WHERE id = :id
+                  LIMIT 1";
+
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(":id", $categoryId, PDO::PARAM_INT);
+        $stmt->execute();
+
+        $category = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$category) {
+            return "Invalid food category.";
+        }
+
+        $maxHours = (int) $category['max_safe_hours'];
+
+        // Latest expiry time that is allowed
+        $latestAllowed = $startTime + ($maxHours * 3600);
+
+        if (strtotime($expiryTime) > $latestAllowed) {
+
+            return $category['category_name'] .
+                   " can be shared for at most " . $maxHours .
+                   " hours. The latest expiry time you can choose is " .
+                   date("d M Y, h:i A", $latestAllowed) . ".";
+        }
+
+        return "";
+    }
+
 }
