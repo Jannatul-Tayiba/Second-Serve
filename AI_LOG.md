@@ -31,17 +31,17 @@ This file records how I used AI tools in this project. For each big feature I wr
 - **Prompt:** Asked Claude to add search by name, category and location, a category filter, and pagination with 10 items per page on the Find Food page.
 - **AI gave:** Four new functions in `Donation.php` (`getCategories`, `buildAvailableFilter`, `countAvailableDonations`, `searchAvailableDonations`) and a new `find-food.php`.
 
-## 7. Freshness Guard (safe time rule and live countdown)
-- **Prompt:** Asked Claude to add the Freshness Guard from my proposal: reject an expiry time longer than the category's safe hours, and show a live countdown on food cards.
-- **AI gave:** `checkFreshness()` in `Donation.php`, the check in add and edit donation, a countdown script on the Find Food page, and a timezone fix in `database.php`.
-  
-**What I changed and why:** The edit page counts the safe time from `created_at` so a donor cannot extend the expiry by editing. I set both PHP and MySQL to Bangladesh time so the hours are calculated correctly. [Write what you tested, for example: I tried Cooked Food with a 6 hour expiry and got the error.]
-- **What I changed and why:** The old search only hid cards in the browser, so it would only search the current page after pagination. I replaced it with a server-side search using a GET form. [Write what you tested, for example: I added 12 test rows to check page 2 and the "no results" message.]
+
 
 ## 7. Freshness Guard (safe time rule and live countdown)
 - **Prompt:** Asked Claude to add the Freshness Guard from my proposal: reject an expiry time longer than the category's safe hours, and show a live countdown on food cards.
 - **AI gave:** `checkFreshness()` in `Donation.php`, the check in add and edit donation, a countdown script on the Find Food page, and a timezone fix in `database.php`.
 - **What I changed and why:** The edit page counts the safe time from `created_at` so a donor cannot extend the expiry by editing. I set both PHP and MySQL to Bangladesh time so the hours are calculated correctly. [Write what you tested, for example: I tried Cooked Food with a 6 hour expiry and got the error.]
+
+  ## 8. Pickup and handover (mark as picked up)
+- **Prompt:** Asked Claude to let the donor mark an approved request as picked up, and complete the donation when all food is reserved and collected.
+- **AI gave:** The new `api/complete-request.php` with a database transaction, and the button and Fetch script on `manage-requests.php`.
+- **What I changed and why:** [Write what you tested, for example: I tested a donation with quantity 2 and one with quantity 10 and checked the donation status in phpMyAdmin.]
   
 ## Features built without AI
 - [To be decided and written here before submission.]
