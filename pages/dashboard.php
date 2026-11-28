@@ -15,6 +15,7 @@ if ($_SESSION["user_role"] !== "donor") {
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../classes/Donation.php';
+require_once __DIR__ . '/../classes/Notification.php';
 
 $database = new Database();
 $db = $database->connect();
@@ -25,6 +26,7 @@ $userId = $_SESSION["user_id"];
 
 $totalDonations = $donation->countDonations($userId);
 $availableFood = $donation->countAvailable($userId);
+$unreadCount = (new Notification($db))->countUnread($userId);
 
 ?>
 
@@ -63,6 +65,14 @@ $availableFood = $donation->countAvailable($userId);
                     Hello, <?= htmlspecialchars($_SESSION["user_name"]) ?>
                 </span>
 
+              <a href="notifications.php"
+                   class="btn btn-outline-light btn-sm me-2">
+                    Notifications
+                    <?php if ($unreadCount > 0): ?>
+                        <span class="badge bg-danger"><?= (int) $unreadCount ?></span>
+                    <?php endif; ?>
+                </a>
+                
                 <a href="profile.php"
                     class="btn btn-outline-light btn-sm me-2">
                     My Profile

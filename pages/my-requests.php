@@ -4,6 +4,7 @@ session_start();
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../classes/DonationRequest.php';
+require_once __DIR__ . '/../classes/Notification.php';
 
 // Only recipients can open this page
 if (
@@ -19,6 +20,7 @@ $database = new Database();
 $conn = $database->connect();
 
 $requestObj = new DonationRequest($conn);
+$unreadCount = (new Notification($conn))->countUnread($_SESSION['user_id']);
 
 $requests = [];
 $error = "";
@@ -78,6 +80,14 @@ $badgeClasses = [
                 <a href="find-food.php"
                    class="btn btn-outline-light btn-sm">
                     Find Food
+                </a>
+
+                <a href="notifications.php"
+                   class="btn btn-outline-light btn-sm">
+                    Notifications
+                    <?php if ($unreadCount > 0): ?>
+                        <span class="badge bg-danger"><?= (int) $unreadCount ?></span>
+                    <?php endif; ?>
                 </a>
 
                 <a href="profile.php"
@@ -186,6 +196,14 @@ $badgeClasses = [
                                     <?= date("d M Y, h:i A", strtotime($item['created_at'])) ?>
                                 </p>
 
+                                <?php if ($status === 'completed'): ?>
+                                    <?php
+                                    $feedbackDonationId = (int) $item['donation_id'];
+                                    $feedbackGiven = !empty($item['feedback_given']);
+                                    include __DIR__ . '/../includes/feedback-box.php';
+                                    ?>
+                                <?php endif; ?>
+
                                 <div class="action-message small mt-2"></div>
 
                             </div>
@@ -272,6 +290,7 @@ $badgeClasses = [
             });
         });
     </script>
+    <script src="../assets/js/feedback.js"></script>
 
 </body>
 </html>

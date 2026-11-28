@@ -27,8 +27,8 @@ if ($role === "donor") {
     $homeLink = "find-food.php";
     $homeText = "Find Food";
 } else {
-    $homeLink = "../index.php";
-    $homeText = "Home";
+    $homeLink = "admin-dashboard.php";
+    $homeText = "Dashboard";
 }
 
 // Messages shown on the page

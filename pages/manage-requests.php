@@ -28,8 +28,13 @@ $query = "SELECT
             dr.message,
             dr.status,
             dr.created_at,
+            d.id AS donation_id,
             d.food_name,
             d.quantity AS available_quantity,
+            (SELECT COUNT(*)
+             FROM feedback f
+             WHERE f.user_id = :feedback_user
+             AND f.donation_id = d.id) AS feedback_given,
             u.name AS recipient_name,
             u.email AS recipient_email
           FROM donation_requests dr
@@ -43,7 +48,8 @@ $query = "SELECT
 $stmt = $conn->prepare($query);
 
 $stmt->execute([
-    ':donor_id' => $donorId
+    ':donor_id' => $donorId,
+    ':feedback_user' => $donorId
 ]);
 
 $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -163,7 +169,7 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 $badgeClass = 'bg-primary';
                             }
                             ?>
-                            <span class="badge <?php echo $badgeClass; ?>">
+                                <span class="badge status-badge <?php echo $badgeClass; ?>">
                                 <?php echo htmlspecialchars(ucfirst($status)); ?>
                             </span>
                             </p>
@@ -186,6 +192,27 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                     Reject
                                 </button>
                             </div>
+                            <?php endif; ?>
+
+                            <?php if ($status === 'approved'): ?>
+                            <div class="complete-box mt-3">
+                                <button
+                                    type="button"
+                                    class="btn btn-primary btn-sm complete-btn"
+                                    data-request-id="<?php echo (int)$request['request_id']; ?>">
+                                    Mark as Picked Up
+                                </button>
+                                <div class="complete-message small mt-2"></div>
+                            </div>
+                            <?php endif; ?>
+
+
+                            <?php if ($status === 'completed'): ?>
+                                <?php
+                                $feedbackDonationId = (int) $request['donation_id'];
+                                $feedbackGiven = !empty($request['feedback_given']);
+                                include __DIR__ . '/../includes/feedback-box.php';
+                                ?>
                             <?php endif; ?>
 
 
@@ -264,6 +291,65 @@ document.querySelectorAll('.request-action').forEach(button => {
 
 });
 </script>
+<script>
+// Mark an approved request as picked up (Fetch with a loading indicator)
+document.querySelectorAll('.complete-btn').forEach(function (button) {
+
+    button.addEventListener('click', async function () {
+
+        if (!confirm('Did the recipient pick up this food?')) {
+            return;
+        }
+
+        const box = button.closest('.complete-box');
+        const messageBox = box.querySelector('.complete-message');
+        const badge = box.parentElement.querySelector('.status-badge');
+
+        const formData = new FormData();
+        formData.append('request_id', button.dataset.requestId);
+
+        // Loading indicator
+        button.disabled = true;
+        button.innerHTML =
+            '<span class="spinner-border spinner-border-sm me-1"></span>Saving...';
+
+        messageBox.textContent = '';
+
+        try {
+
+            const response = await fetch('../api/complete-request.php', {
+                method: 'POST',
+                body: formData
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || 'Request failed.');
+            }
+
+            // Update the card on the page
+            badge.textContent = 'Completed';
+            badge.className = 'badge status-badge bg-primary';
+
+            messageBox.textContent = result.message;
+            messageBox.className = 'complete-message small mt-2 text-success';
+
+            button.remove();
+
+        } catch (error) {
+
+            messageBox.textContent = error.message;
+            messageBox.className = 'complete-message small mt-2 text-danger';
+
+            button.disabled = false;
+            button.textContent = 'Mark as Picked Up';
+        }
+    });
+});
+</script>
+
+<script src="../assets/js/feedback.js"></script>
 </body>
 </html>
 

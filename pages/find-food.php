@@ -4,6 +4,7 @@ session_start();
 
 require_once "../config/database.php";
 require_once "../classes/Donation.php";
+require_once "../classes/Notification.php";
 
 // Only recipients can access this page
 if (
@@ -19,6 +20,7 @@ $database = new Database();
 $conn = $database->connect();
 
 $donation = new Donation($conn);
+$unreadCount = (new Notification($conn))->countUnread($_SESSION['user_id']);
 
 // Values from the search form (they travel in the address bar)
 $search = mb_substr(trim($_GET['search'] ?? ''), 0, 100);
@@ -155,6 +157,13 @@ $hasFilter = ($search !== '' || $categoryId > 0);
         </div>
 
         <div class="d-flex gap-2">
+            <a href="notifications.php" class="btn btn-outline-success btn-sm">
+                Notifications
+                <?php if ($unreadCount > 0): ?>
+                    <span class="badge bg-danger"><?= (int) $unreadCount ?></span>
+                <?php endif; ?>
+            </a>
+            
             <a href="my-requests.php" class="btn btn-outline-success btn-sm">My Requests</a>
             <a href="profile.php" class="btn btn-outline-success btn-sm">My Profile</a>
             <a href="../logout.php" class="btn btn-outline-secondary btn-sm">Logout</a>
