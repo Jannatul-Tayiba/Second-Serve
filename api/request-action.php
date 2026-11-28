@@ -34,6 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 require_once "../config/database.php";
+require_once "../classes/Notification.php";
 
 try {
 
@@ -61,7 +62,7 @@ try {
     $conn->beginTransaction();
 
     // Find the donation belonging to this donor
-    $query = "SELECT dr.donation_id
+    $query = "SELECT dr.donation_id, dr.recipient_id, d.food_name
               FROM donation_requests dr
               INNER JOIN donations d
                   ON dr.donation_id = d.id
@@ -197,6 +198,15 @@ try {
         $message = "Request rejected successfully!";
 
     }
+
+    // Tell the recipient what happened to the request
+    $notification = new Notification($conn);
+
+    $notification->create(
+        $requestInfo['recipient_id'],
+        "Your request for " . $requestInfo['food_name'] . " was " .
+        ($action === 'approve' ? "approved." : "rejected.")
+    );
 
     // Save all database changes
     $conn->commit();

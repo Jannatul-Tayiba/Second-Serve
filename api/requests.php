@@ -35,6 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 require_once "../config/database.php";
 require_once "../classes/DonationRequest.php";
+require_once "../classes/Notification.php";
 
 try {
 
@@ -60,6 +61,33 @@ try {
         $quantity,
         $message
     );
+        // Tell the donor about the new request.
+    // A problem here must not break the request itself, so errors are only logged.
+    try {
+
+        $infoStmt = $conn->prepare(
+            "SELECT user_id, food_name FROM donations WHERE id = :id"
+        );
+
+        $infoStmt->execute([':id' => $donationId]);
+
+        $donationInfo = $infoStmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($donationInfo) {
+
+            $notification = new Notification($conn);
+
+            $notification->create(
+                $donationInfo['user_id'],
+                "New request for " . $donationInfo['food_name'] .
+                " (" . (int) $quantity . " portions)."
+            );
+        }
+
+    } catch (PDOException $e) {
+
+        error_log("Notification error: " . $e->getMessage());
+    }
 
     echo json_encode([
         "success" => true,
