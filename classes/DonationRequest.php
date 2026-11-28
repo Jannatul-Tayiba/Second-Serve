@@ -143,7 +143,7 @@ class DonationRequest {
         return $stmt->fetch(PDO::FETCH_ASSOC) !== false;
     }
 
-        // Get all requests made by one recipient (newest first)
+    // Get all requests made by one recipient (newest first)
     public function getRequestsByRecipient($recipientId) {
 
         $query = "SELECT donation_requests.id,
@@ -151,10 +151,15 @@ class DonationRequest {
                          donation_requests.message,
                          donation_requests.status,
                          donation_requests.created_at,
+                         donations.id AS donation_id,
                          donations.food_name,
                          donations.location,
                          donations.pickup_time,
-                         users.name AS donor_name
+                         users.name AS donor_name,
+                         (SELECT COUNT(*)
+                          FROM feedback
+                          WHERE feedback.user_id = :feedback_user
+                          AND feedback.donation_id = donations.id) AS feedback_given
                   FROM donation_requests
                   JOIN donations
                     ON donation_requests.donation_id = donations.id
@@ -166,7 +171,8 @@ class DonationRequest {
         $stmt = $this->conn->prepare($query);
 
         $stmt->execute([
-            ':recipient_id' => $recipientId
+            ':recipient_id' => $recipientId,
+            ':feedback_user' => $recipientId
         ]);
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
