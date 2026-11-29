@@ -4,6 +4,7 @@ session_start();
 
 require_once "../config/database.php";
 require_once "../classes/Donation.php";
+require_once "../classes/ImageUpload.php";
 
 if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] !== 'donor') {
     header("Location: login.php");
@@ -19,7 +20,7 @@ $userId = $_SESSION['user_id'];
 $donationId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 
 if (!$donationId || $donationId <= 0) {
-    die("Invalid donation ID.");
+   showFriendlyError("This donation link is not valid.", 400);
 }
 
 // Get the selected donation
@@ -41,7 +42,7 @@ $stmt->execute([
 $item = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$item) {
-    die("Donation not found or cannot be edited.");
+    showFriendlyError("This donation was not found or can no longer be edited.", 404);
 }
 
 // Get categories
@@ -62,6 +63,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $pickupTime = $_POST['pickup_time'] ?? '';
     $expiryTime = $_POST['expiry_time'] ?? '';
     $description = trim($_POST['description'] ?? '');
+    
+    // Check the photo first ("" means the photo is fine or not chosen)
+    $imageError = ImageUpload::validate($_FILES['image'] ?? null);
 
     if (
         $foodName === "" || $categoryId === "" ||
@@ -69,6 +73,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $pickupTime === "" || $expiryTime === ""
     ) {
         $error = "Please fill in all required fields.";
+
+    } elseif ($imageError !== "") {
+        $error = $imageError;
 
     } elseif (!filter_var($categoryId, FILTER_VALIDATE_INT)) {
         $error = "Invalid category.";
@@ -123,7 +130,23 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     $description
                 );
 
-                if ($result) {
+                // Save a new photo (if chosen) and remove the old one
+                $photoChanged = false;
+
+                if (ImageUpload::hasFile($_FILES['image'] ?? null)) {
+
+                    $fileName = ImageUpload::save($_FILES['image']);
+
+                    if ($fileName !== false &&
+                        $donation->setImage($donationId, $userId, $fileName)) {
+
+                        ImageUpload::delete($item['image'] ?? '');
+                        $photoChanged = true;
+                    }
+                }
+
+                // Changing only the photo also counts as a saved change
+                if ($result || $photoChanged) {
                     header("Location: my-donations.php");
                     exit;
                 } else {
@@ -194,8 +217,7 @@ function formValue($field, $item) {
             </div>
         <?php endif; ?>
 
-        <form method="POST">
-
+        <form method="POST" enctype="multipart/form-data">
             <div class="mb-3">
                 <label class="form-label">Food Name *</label>
                 <input type="text"
@@ -259,7 +281,27 @@ function formValue($field, $item) {
                        value="<?php echo date('Y-m-d\TH:i', strtotime($item['expiry_time'])); ?>"
                        required>
             </div>
+            <div class="mb-3">
+                <label class="form-label">Food Photo (optional)</label>
 
+                <?php if (!empty($item['image'])): ?>
+                    <div class="mb-2">
+                        <img src="../uploads/donations/<?php echo htmlspecialchars($item['image']); ?>"
+                             alt="Current photo"
+                             class="rounded"
+                             style="max-height: 150px;">
+                    </div>
+                <?php endif; ?>
+
+                <input type="file"
+                       name="image"
+                       class="form-control"
+                       accept="image/jpeg,image/png,image/webp">
+
+                <div class="form-text">
+                    JPG, PNG or WebP, up to 2 MB. Choose a new photo only to replace the current one.
+                </div>
+            </div>
             <div class="mb-4">
                 <label class="form-label">Description</label>
                 <textarea name="description"
@@ -281,6 +323,31 @@ function formValue($field, $item) {
     </div>
 
 </div>
+<script>
+// Check the photo in the browser before the form is sent
+const photoInput = document.querySelector("input[name='image']");
 
+photoInput.addEventListener("change", function () {
+
+    const file = photoInput.files[0];
+
+    if (!file) {
+        return;
+    }
+
+    const allowed = ["image/jpeg", "image/png", "image/webp"];
+
+    if (!allowed.includes(file.type)) {
+        alert("Only JPG, PNG or WebP photos are allowed.");
+        photoInput.value = "";
+        return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+        alert("The photo is too big. Please choose a photo up to 2 MB.");
+        photoInput.value = "";
+    }
+});
+</script>
 </body>
 </html>

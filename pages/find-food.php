@@ -234,6 +234,11 @@ $hasFilter = ($search !== '' || $categoryId > 0);
                 <div class="col-md-6 col-lg-4 food-item">
 
                     <div class="card food-card h-100">
+                        <?php if (!empty($item['image'])): ?>
+                            <img src="../uploads/donations/<?= htmlspecialchars($item['image']) ?>"
+                                 alt="<?= htmlspecialchars($item['food_name']) ?>"
+                                 style="height: 180px; object-fit: cover; border-radius: 15px 15px 0 0;">
+                        <?php endif; ?>
 
                         <div class="card-body">
 

@@ -125,6 +125,12 @@ $donations = $donation->getDonationsByUser($_SESSION['user_id']);
                 <div class="col-md-6 col-lg-4">
 
                     <div class="card donation-card h-100">
+                        <?php if (!empty($item['image'])): ?>
+                            <img src="../uploads/donations/<?= htmlspecialchars($item['image']) ?>"
+                                 alt="<?= htmlspecialchars($item['food_name']) ?>"
+                                 class="card-img-top"
+                                 style="height: 180px; object-fit: cover;">
+                        <?php endif; ?>
 
                         <div class="card-body">
 
