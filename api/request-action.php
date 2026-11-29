@@ -216,6 +216,23 @@ try {
         "message" => $message
     ]);
 
+} catch (PDOException $e) {
+
+    // Undo database changes if an error occurs
+    if (isset($conn) && $conn->inTransaction()) {
+        $conn->rollBack();
+    }
+
+    // The real error goes to the log, the user sees a friendly message
+    error_log("Request action error: " . $e->getMessage());
+
+    http_response_code(500);
+
+    echo json_encode([
+        "success" => false,
+        "message" => "Something went wrong. Please try again."
+    ]);
+
 } catch (Exception $e) {
 
     // Undo database changes if an error occurs

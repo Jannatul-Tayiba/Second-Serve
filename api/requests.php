@@ -103,6 +103,18 @@ try {
         "message" => $e->getMessage()
     ]);
 
+} catch (PDOException $e) {
+
+    // Database errors: the real error goes to the log, the user sees a friendly message
+    error_log("Request error: " . $e->getMessage());
+
+    http_response_code(500);
+
+    echo json_encode([
+        "success" => false,
+        "message" => "Something went wrong. Please try again."
+    ]);
+
 } catch (Exception $e) {
 
     http_response_code(400);
