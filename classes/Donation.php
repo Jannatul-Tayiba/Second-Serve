@@ -267,7 +267,8 @@ class Donation {
 
                   WHERE " . $where . "
 
-                  ORDER BY donations.created_at DESC
+                  ORDER BY donations.expiry_time ASC,
+                  donations.created_at DESC
                   LIMIT :limit OFFSET :offset";
 
         $stmt = $this->conn->prepare($query);
@@ -318,11 +319,29 @@ class Donation {
 
             return $category['category_name'] .
                    " can be shared for at most " . $maxHours .
-                   " hours. The latest expiry time you can choose is " .
+                " hours after you post it. The latest expiry time you can choose is " .
                    date("d M Y, h:i A", $latestAllowed) . ".";
         }
 
         return "";
+    }
+        // Save the photo file name for a donation owned by the donor
+    public function setImage($donationId, $userId, $fileName) {
+
+        $query = "UPDATE " . $this->table . "
+                  SET image = :image
+                  WHERE id = :id
+                  AND user_id = :user_id";
+
+        $stmt = $this->conn->prepare($query);
+
+        $stmt->execute([
+            ':image' => $fileName,
+            ':id' => $donationId,
+            ':user_id' => $userId
+        ]);
+
+        return $stmt->rowCount() > 0;
     }
 
 }
