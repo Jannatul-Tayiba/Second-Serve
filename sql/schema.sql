@@ -88,6 +88,7 @@ CREATE TABLE `donation_requests` (
   `requested_quantity` int(11) NOT NULL,
   `message` text DEFAULT NULL,
   `status` enum('pending','approved','rejected','completed','cancelled') DEFAULT 'pending',
+   `reminder_sent` tinyint(1) NOT NULL DEFAULT 0,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
