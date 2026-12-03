@@ -1,4 +1,3 @@
-
 <?php
 class Donation {
     private $conn;

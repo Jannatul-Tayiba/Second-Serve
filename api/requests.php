@@ -1,4 +1,3 @@
-
 <?php
 
 session_start();
@@ -34,6 +33,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 require_once "../config/database.php";
+require_once "../classes/Csrf.php";
+
+// Block fake requests from other websites
+Csrf::requireValid();
 require_once "../classes/DonationRequest.php";
 require_once "../classes/Notification.php";
 
