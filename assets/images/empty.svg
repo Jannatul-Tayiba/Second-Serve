@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" role="img" aria-label="Empty plate">
+  <ellipse cx="120" cy="170" rx="86" ry="10" fill="#0f7a52" opacity=".12"/>
+  <circle cx="120" cy="96" r="70" fill="#e6f5ee"/>
+  <circle cx="120" cy="104" r="52" fill="#fff" stroke="#cfe6da" stroke-width="4"/>
+  <circle cx="120" cy="104" r="34" fill="#f4faf7" stroke="#d9eadf" stroke-width="3"/>
+  <path d="M60 52l6 14 14 6-14 6-6 14-6-14-14-6 14-6z" fill="#f5a524" opacity=".75"/>
+  <path d="M182 128l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#14946a" opacity=".6"/>
+  <circle cx="176" cy="58" r="6" fill="#f5a524" opacity=".6"/>
+  <g transform="translate(150 132) rotate(-35)">
+    <circle r="16" fill="none" stroke="#14946a" stroke-width="5"/>
+    <path d="M12 12l16 16" stroke="#14946a" stroke-width="6" stroke-linecap="round"/>
+  </g>
+</svg>
