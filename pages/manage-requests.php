@@ -5,7 +5,6 @@ session_start();
 require_once "../config/database.php";
 require_once "../classes/Csrf.php";
 
-// Only donors can access this page
 if (
     !isset($_SESSION['user_id']) ||
     !isset($_SESSION['user_role']) ||
@@ -15,13 +14,11 @@ if (
     exit;
 }
 
-// Connect to database
 $database = new Database();
 $conn = $database->connect();
 
 $donorId = $_SESSION['user_id'];
 
-// Get requests for this donor's food donations
 $query = "SELECT
             dr.id AS request_id,
             dr.requested_quantity,
@@ -97,7 +94,6 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
     </style>
 
 
-    <!-- Second Serve design system -->
     <meta name="theme-color" content="#0f7a52">
     <link rel="icon" href="../assets/images/logo.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../assets/css/style.css">
@@ -300,7 +296,6 @@ document.querySelectorAll('.request-action').forEach(button => {
 });
 </script>
 <script>
-// Mark an approved request as picked up (Fetch with a loading indicator)
 document.querySelectorAll('.complete-btn').forEach(function (button) {
 
     button.addEventListener('click', async function () {
@@ -316,7 +311,6 @@ document.querySelectorAll('.complete-btn').forEach(function (button) {
         const formData = new FormData();
         formData.append('request_id', button.dataset.requestId);
         formData.append('csrf_token', document.querySelector('meta[name="csrf-token"]').content);
-        // Loading indicator
         button.disabled = true;
         button.innerHTML =
             '<span class="spinner-border spinner-border-sm me-1"></span>Saving...';
@@ -336,7 +330,6 @@ document.querySelectorAll('.complete-btn').forEach(function (button) {
                 throw new Error(result.message || 'Request failed.');
             }
 
-            // Update the card on the page
             badge.textContent = 'Completed';
             badge.className = 'badge status-badge bg-primary';
 
