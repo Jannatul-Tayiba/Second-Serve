@@ -4,6 +4,7 @@ session_start();
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../classes/DonationRequest.php';
+require_once __DIR__ . '/../classes/Csrf.php';
 require_once __DIR__ . '/../classes/Notification.php';
 
 // Only recipients can open this page
@@ -20,7 +21,9 @@ $database = new Database();
 $conn = $database->connect();
 
 $requestObj = new DonationRequest($conn);
-$unreadCount = (new Notification($conn))->countUnread($_SESSION['user_id']);
+$notificationObj = new Notification($conn);
+$notificationObj->createPickupReminders($_SESSION['user_id']);
+$unreadCount = $notificationObj->countUnread($_SESSION['user_id']);
 
 $requests = [];
 $error = "";
@@ -57,9 +60,15 @@ $badgeClasses = [
           content="width=device-width, initial-scale=1.0">
 
     <title>My Requests | Second Serve</title>
-
+    <?= Csrf::meta() ?>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
+
+
+    <!-- Second Serve design system -->
+    <meta name="theme-color" content="#0f7a52">
+    <link rel="icon" href="../assets/images/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/style.css">
 
 </head>
 
@@ -80,6 +89,11 @@ $badgeClasses = [
                 <a href="find-food.php"
                    class="btn btn-outline-light btn-sm">
                     Find Food
+                </a>
+
+                <a href="assistant.php"
+                   class="btn btn-outline-light btn-sm">
+                    AI Assistant
                 </a>
 
                 <a href="notifications.php"
@@ -249,6 +263,7 @@ $badgeClasses = [
 
                 const formData = new FormData();
                 formData.append("request_id", button.dataset.requestId);
+                formData.append("csrf_token", document.querySelector('meta[name="csrf-token"]').content);
 
                 // Loading indicator
                 button.disabled = true;
@@ -291,6 +306,9 @@ $badgeClasses = [
         });
     </script>
     <script src="../assets/js/feedback.js"></script>
+
+
+    <script src="../assets/js/script.js"></script>
 
 </body>
 </html>

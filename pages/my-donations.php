@@ -1,9 +1,10 @@
-
 <?php
 session_start();
 
 require_once "../config/database.php";
+require_once __DIR__ . '/../includes/helpers.php';
 require_once "../classes/Donation.php";
+require_once "../classes/Csrf.php";
 
 // Only donors can access this page
 if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] !== 'donor') {
@@ -22,6 +23,9 @@ $error = "";
 // Handle donation deletion
 if ($_SERVER["REQUEST_METHOD"] === "POST" &&
     isset($_POST['delete_id'])) {
+        
+    // Block fake requests from other websites
+    Csrf::requireValid();
 
     $deleteId = filter_var(
         $_POST['delete_id'],
@@ -83,6 +87,12 @@ $donations = $donation->getDonationsByUser($_SESSION['user_id']);
             font-size: 13px;
         }
     </style>
+
+    <!-- Second Serve design system -->
+    <meta name="theme-color" content="#0f7a52">
+    <link rel="icon" href="../assets/images/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/style.css">
+
 </head>
 
 <body>
@@ -125,12 +135,7 @@ $donations = $donation->getDonationsByUser($_SESSION['user_id']);
                 <div class="col-md-6 col-lg-4">
 
                     <div class="card donation-card h-100">
-                        <?php if (!empty($item['image'])): ?>
-                            <img src="../uploads/donations/<?= htmlspecialchars($item['image']) ?>"
-                                 alt="<?= htmlspecialchars($item['food_name']) ?>"
-                                 class="card-img-top"
-                                 style="height: 180px; object-fit: cover;">
-                        <?php endif; ?>
+                        <?= foodVisual($item['image'] ?? '', $item['food_name'], $item['category_name']) ?>
 
                         <div class="card-body">
 
@@ -181,6 +186,7 @@ $donations = $donation->getDonationsByUser($_SESSION['user_id']);
 
                             <form method="POST"
                                   onsubmit="return confirm('Are you sure you want to delete this donation?');">
+                                                                  <?= Csrf::field() ?>
 
                                 <input type="hidden"
                                        name="delete_id"
@@ -205,9 +211,10 @@ $donations = $donation->getDonationsByUser($_SESSION['user_id']);
 
     <?php else: ?>
 
-        <div class="alert alert-info text-center p-5">
-            <h5>No Donations Yet!</h5>
-            <p>You have not shared any food donations.</p>
+        <div class="empty-state">
+            <img src="../assets/images/empty.svg" alt="">
+            <h5>No donations yet</h5>
+            <p class="text-muted mb-3">You have not shared any food. Your first donation takes a minute.</p>
 
             <a href="add-donation.php" class="btn btn-success">
                 Add Your First Donation
@@ -221,6 +228,9 @@ $donations = $donation->getDonationsByUser($_SESSION['user_id']);
     </a>
 
 </div>
+
+
+    <script src="../assets/js/script.js"></script>
 
 </body>
 </html>

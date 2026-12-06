@@ -1,10 +1,10 @@
-
 <?php
 session_start();
 
 require_once "../config/database.php";
 require_once "../classes/Donation.php";
 require_once "../classes/ImageUpload.php";
+require_once "../classes/Csrf.php";
 
 // Only logged-in donors can add donations
 if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] !== 'donor') {
@@ -29,6 +29,9 @@ $error = "";
 
 // Handle form submission
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    
+    // Block fake requests from other websites
+    Csrf::requireValid();
 
     $foodName = trim($_POST['food_name'] ?? '');
     $categoryId = $_POST['category_id'] ?? '';
@@ -166,6 +169,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             color: white;
         }
     </style>
+
+    <!-- Second Serve design system -->
+    <meta name="theme-color" content="#0f7a52">
+    <link rel="icon" href="../assets/images/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/style.css">
+
 </head>
 
 <body>
@@ -194,6 +203,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <?php endif; ?>
 
          <form method="POST" enctype="multipart/form-data">
+                        <?= Csrf::field() ?>
 
             <div class="mb-3">
                 <label class="form-label">Food Name *</label>
@@ -326,6 +336,9 @@ photoInput.addEventListener("change", function () {
     }
 });
 </script>
+
+
+    <script src="../assets/js/script.js"></script>
 
 </body>
 </html>

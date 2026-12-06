@@ -1,10 +1,10 @@
-
 <?php
 session_start();
 
 require_once "../config/database.php";
 require_once "../classes/Donation.php";
 require_once "../classes/ImageUpload.php";
+require_once "../classes/Csrf.php";
 
 if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] !== 'donor') {
     header("Location: login.php");
@@ -55,6 +55,7 @@ $success = "";
 $error = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    Csrf::requireValid();
 
     $foodName = trim($_POST['food_name'] ?? '');
     $categoryId = $_POST['category_id'] ?? '';
@@ -197,6 +198,12 @@ function formValue($field, $item) {
             font-weight: 700;
         }
     </style>
+
+    <!-- Second Serve design system -->
+    <meta name="theme-color" content="#0f7a52">
+    <link rel="icon" href="../assets/images/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/style.css">
+
 </head>
 
 <body>
@@ -218,6 +225,7 @@ function formValue($field, $item) {
         <?php endif; ?>
 
         <form method="POST" enctype="multipart/form-data">
+            <?= Csrf::field() ?>
             <div class="mb-3">
                 <label class="form-label">Food Name *</label>
                 <input type="text"
@@ -349,5 +357,8 @@ photoInput.addEventListener("change", function () {
     }
 });
 </script>
+
+    <script src="../assets/js/script.js"></script>
+
 </body>
 </html>

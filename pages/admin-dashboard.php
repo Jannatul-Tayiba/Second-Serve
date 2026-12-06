@@ -14,6 +14,7 @@ if (
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../classes/Admin.php';
+require_once __DIR__ . '/../classes/Csrf.php';
 
 $database = new Database();
 $conn = $database->connect();
@@ -95,9 +96,16 @@ $statusBadges = [
           content="width=device-width, initial-scale=1.0">
 
     <title>Admin Dashboard | Second Serve</title>
+        <?= Csrf::meta() ?>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
+
+
+    <!-- Second Serve design system -->
+    <meta name="theme-color" content="#0f7a52">
+    <link rel="icon" href="../assets/images/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/style.css">
 
 </head>
 
@@ -403,7 +411,7 @@ $statusBadges = [
 
                 const formData = new FormData();
                 formData.append("donation_id", button.dataset.donationId);
-
+                formData.append("csrf_token", document.querySelector('meta[name="csrf-token"]').content);
                 // Loading indicator
                 button.disabled = true;
                 button.innerHTML =
@@ -437,6 +445,9 @@ $statusBadges = [
             });
         });
     </script>
+
+
+    <script src="../assets/js/script.js"></script>
 
 </body>
 </html>

@@ -1,4 +1,3 @@
-
 <?php
 
 session_start();
@@ -91,11 +90,44 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             font-weight: bold;
         }
     </style>
+
+    <!-- Second Serve design system -->
+    <meta name="theme-color" content="#0f7a52">
+    <link rel="icon" href="../assets/images/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/style.css">
+
 </head>
 
 <body>
 
-    <div class="container">
+    <div class="auth-shell">
+
+        <aside class="auth-side">
+
+            <div>
+
+                <a class="auth-logo" href="../index.php">
+                    <img src="../assets/images/logo-white.svg" alt="">
+                    Second Serve
+                </a>
+
+                <h2>Good food deserves a second serve.</h2>
+
+                <p>Join a community that turns surplus food into shared meals, with live expiry countdowns and an AI rescue assistant.</p>
+
+                <ul class="auth-points">
+                    <li>&#10003; Food safety rules built in</li>
+                    <li>&#10003; You confirm every request</li>
+                    <li>&#10003; Free for donors and recipients</li>
+                </ul>
+
+            </div>
+
+            <img class="auth-art" src="../assets/images/hero.svg" alt="">
+
+        </aside>
+
+        <main class="auth-main">
 
         <div class="login-box">
 
@@ -143,7 +175,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         </div>
 
+        </main>
+
     </div>
+
+
+    <script src="../assets/js/script.js"></script>
 
 </body>
 </html>

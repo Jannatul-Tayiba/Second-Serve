@@ -3,7 +3,9 @@
 session_start();
 
 require_once "../config/database.php";
+require_once __DIR__ . '/../includes/helpers.php';
 require_once "../classes/Donation.php";
+require_once "../classes/Csrf.php";
 require_once "../classes/Notification.php";
 
 // Only recipients can access this page
@@ -20,7 +22,9 @@ $database = new Database();
 $conn = $database->connect();
 
 $donation = new Donation($conn);
-$unreadCount = (new Notification($conn))->countUnread($_SESSION['user_id']);
+$notificationObj = new Notification($conn);
+$notificationObj->createPickupReminders($_SESSION['user_id']);
+$unreadCount = $notificationObj->countUnread($_SESSION['user_id']);
 
 // Values from the search form (they travel in the address bar)
 $search = mb_substr(trim($_GET['search'] ?? ''), 0, 100);
@@ -140,6 +144,12 @@ $hasFilter = ($search !== '' || $categoryId > 0);
         }
     </style>
 
+
+    <!-- Second Serve design system -->
+    <meta name="theme-color" content="#0f7a52">
+    <link rel="icon" href="../assets/images/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/style.css">
+
 </head>
 
 <body>
@@ -164,6 +174,7 @@ $hasFilter = ($search !== '' || $categoryId > 0);
                 <?php endif; ?>
             </a>
             
+            <a href="assistant.php" class="btn btn-outline-success btn-sm">AI Assistant</a>
             <a href="my-requests.php" class="btn btn-outline-success btn-sm">My Requests</a>
             <a href="profile.php" class="btn btn-outline-success btn-sm">My Profile</a>
             <a href="../logout.php" class="btn btn-outline-secondary btn-sm">Logout</a>
@@ -234,11 +245,7 @@ $hasFilter = ($search !== '' || $categoryId > 0);
                 <div class="col-md-6 col-lg-4 food-item">
 
                     <div class="card food-card h-100">
-                        <?php if (!empty($item['image'])): ?>
-                            <img src="../uploads/donations/<?= htmlspecialchars($item['image']) ?>"
-                                 alt="<?= htmlspecialchars($item['food_name']) ?>"
-                                 style="height: 180px; object-fit: cover; border-radius: 15px 15px 0 0;">
-                        <?php endif; ?>
+                        <?= foodVisual($item['image'] ?? '', $item['food_name'], $item['category_name']) ?>
 
                         <div class="card-body">
 
@@ -249,6 +256,7 @@ $hasFilter = ($search !== '' || $categoryId > 0);
                             <span class="food-category category-name">
                                 <?php echo htmlspecialchars($item['category_name']); ?>
                             </span>
+                                 <span class="badge priority-badge d-none ms-2"></span>
 
                             <hr>
 
@@ -292,7 +300,7 @@ $hasFilter = ($search !== '' || $categoryId > 0);
 
                             <!-- Food Request Form -->
                             <form class="request-form">
-
+                                <?= Csrf::field() ?>
                                 <input type="hidden"
                                        name="donation_id"
                                        value="<?php echo (int)$item['id']; ?>">
@@ -391,19 +399,22 @@ $hasFilter = ($search !== '' || $categoryId > 0);
 
     <?php elseif ($hasFilter): ?>
 
-        <div class="alert alert-warning text-center p-4">
-            <h5>No matching food found.</h5>
-            <p class="mb-2">Try different words or another category.</p>
-            <a href="find-food.php" class="btn btn-outline-secondary btn-sm">
+        <div class="empty-state">
+            <img src="../assets/images/empty.svg" alt="">
+            <h5>No matching food found</h5>
+            <p class="text-muted mb-3">Try different words or another category.</p>
+            <a href="find-food.php" class="btn btn-outline-success btn-sm">
                 Clear search
             </a>
         </div>
 
     <?php elseif (!$error): ?>
 
-        <div class="alert alert-info text-center p-5">
-            <h5>No Available Food Yet!</h5>
-            <p>Please check again later.</p>
+        <div class="empty-state">
+            <img src="../assets/images/empty.svg" alt="">
+            <h5>No available food yet</h5>
+            <p class="text-muted mb-3">New donations appear here as soon as someone shares them. Please check again later.</p>
+            <a href="assistant.php" class="btn btn-outline-success btn-sm">Ask the assistant</a>
         </div>
 
     <?php endif; ?>
@@ -419,7 +430,8 @@ $hasFilter = ($search !== '' || $categoryId > 0);
 
 <script>
 
-    // Freshness Guard: live countdown to the expiry time on every food card
+// Freshness Guard + Smart Rescue Priority:
+// live countdown and a priority badge on every food card
 function updateCountdowns() {
 
     const now = Math.floor(Date.now() / 1000);
@@ -427,10 +439,11 @@ function updateCountdowns() {
     document.querySelectorAll(".countdown").forEach(function(element) {
 
         const secondsLeft = parseInt(element.dataset.expiry, 10) - now;
+        const item = element.closest(".food-item");
 
         // Expired food is hidden automatically
         if (secondsLeft <= 0) {
-            element.closest(".food-item").style.display = "none";
+            item.style.display = "none";
             return;
         }
 
@@ -440,11 +453,37 @@ function updateCountdowns() {
 
         element.textContent = hours + "h " + minutes + "m " + seconds + "s";
 
-        // Red when less than 1 hour is left
-        if (secondsLeft < 3600) {
+        const badge = item.querySelector(".priority-badge");
+        const card = item.querySelector(".food-card");
+
+        if (secondsLeft < 7200) {
+
+            // Less than 2 hours left
             element.className = "countdown fw-semibold text-danger";
+
+            badge.textContent = "Urgent";
+            badge.className = "badge priority-badge bg-danger ms-2";
+
+            card.style.boxShadow = "0 0 0 2px #dc3545";
+
+        } else if (secondsLeft < 21600) {
+
+            // Less than 6 hours left
+            element.className = "countdown fw-semibold text-warning-emphasis";
+
+            badge.textContent = "Expiring soon";
+            badge.className = "badge priority-badge bg-warning text-dark ms-2";
+
+            card.style.boxShadow = "0 0 0 2px #ffc107";
+
         } else {
+
+            // Plenty of time
             element.className = "countdown fw-semibold text-success";
+
+            badge.className = "badge priority-badge d-none ms-2";
+
+            card.style.boxShadow = "";
         }
     });
 }
@@ -508,6 +547,9 @@ requestForms.forEach(function(form) {
 });
 
 </script>
+
+
+    <script src="../assets/js/script.js"></script>
 
 </body>
 </html>

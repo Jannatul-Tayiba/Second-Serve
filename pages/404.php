@@ -20,6 +20,12 @@ http_response_code(404);
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
 
+
+    <!-- Second Serve design system -->
+    <meta name="theme-color" content="#0f7a52">
+    <link rel="icon" href="/shareplate/assets/images/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/shareplate/assets/css/style.css">
+
 </head>
 
 <body class="bg-light">
@@ -49,6 +55,9 @@ http_response_code(404);
         </div>
 
     </div>
+
+
+    <script src="/shareplate/assets/js/script.js"></script>
 
 </body>
 </html>

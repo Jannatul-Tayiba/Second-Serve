@@ -1,9 +1,9 @@
-
 <?php
 
 session_start();
 
 require_once "../config/database.php";
+require_once "../classes/Csrf.php";
 
 // Only donors can access this page
 if (
@@ -67,6 +67,7 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
           content="width=device-width, initial-scale=1.0">
 
     <title>Manage Requests | Second Serve</title>
+        <?= Csrf::meta() ?>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
@@ -94,6 +95,12 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
         }
 
     </style>
+
+
+    <!-- Second Serve design system -->
+    <meta name="theme-color" content="#0f7a52">
+    <link rel="icon" href="../assets/images/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/style.css">
 
 </head>
 
@@ -265,6 +272,7 @@ document.querySelectorAll('.request-action').forEach(button => {
 
         const formData = new FormData();
         formData.append('request_id', requestId);
+        formData.append('csrf_token', document.querySelector('meta[name="csrf-token"]').content);
         formData.append('action', action);
 
         try {
@@ -307,7 +315,7 @@ document.querySelectorAll('.complete-btn').forEach(function (button) {
 
         const formData = new FormData();
         formData.append('request_id', button.dataset.requestId);
-
+        formData.append('csrf_token', document.querySelector('meta[name="csrf-token"]').content);
         // Loading indicator
         button.disabled = true;
         button.innerHTML =
@@ -350,6 +358,9 @@ document.querySelectorAll('.complete-btn').forEach(function (button) {
 </script>
 
 <script src="../assets/js/feedback.js"></script>
+
+    <script src="../assets/js/script.js"></script>
+
 </body>
 </html>
 

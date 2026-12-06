@@ -36,6 +36,9 @@ $error = "";
 
 try {
 
+    // Create pickup reminders that are due, before loading the list
+    $notificationObj->createPickupReminders($userId);
+
     $notifications = $notificationObj->getForUser($userId);
 
     // Mark as read AFTER loading the list, so the new ones
@@ -64,6 +67,12 @@ try {
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
+
+
+    <!-- Second Serve design system -->
+    <meta name="theme-color" content="#0f7a52">
+    <link rel="icon" href="../assets/images/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/style.css">
 
 </head>
 
@@ -153,6 +162,9 @@ try {
         <?php endif; ?>
 
     </div>
+
+
+    <script src="../assets/js/script.js"></script>
 
 </body>
 </html>
