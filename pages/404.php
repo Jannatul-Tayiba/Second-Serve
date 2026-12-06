@@ -1,6 +1,6 @@
 <?php
 
-// Tell the browser this is a "page not found" response (status code 404)
+
 http_response_code(404);
 
 ?>
@@ -21,7 +21,7 @@ http_response_code(404);
           rel="stylesheet">
 
 
-    <!-- Second Serve design system -->
+   
     <meta name="theme-color" content="#0f7a52">
     <link rel="icon" href="/shareplate/assets/images/logo.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/shareplate/assets/css/style.css">
