@@ -6,19 +6,19 @@ require_once "../classes/Donation.php";
 require_once "../classes/ImageUpload.php";
 require_once "../classes/Csrf.php";
 
-// Only logged-in donors can add donations
+
 if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] !== 'donor') {
     header("Location: login.php");
     exit;
 }
 
-// Database connection
+
 $database = new Database();
 $conn = $database->connect();
 
 $donation = new Donation($conn);
 
-// Get food categories
+
 $categoryQuery = "SELECT * FROM categories ORDER BY category_name";
 $categoryStmt = $conn->prepare($categoryQuery);
 $categoryStmt->execute();
@@ -27,10 +27,10 @@ $categories = $categoryStmt->fetchAll(PDO::FETCH_ASSOC);
 $success = "";
 $error = "";
 
-// Handle form submission
+
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     
-    // Block fake requests from other websites
+    
     Csrf::requireValid();
 
     $foodName = trim($_POST['food_name'] ?? '');
@@ -40,10 +40,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $pickupTime = $_POST['pickup_time'] ?? '';
     $expiryTime = $_POST['expiry_time'] ?? '';
     $description = trim($_POST['description'] ?? '');
-    // Check the photo first ("" means the photo is fine or not chosen)
+   
     $imageError = ImageUpload::validate($_FILES['image'] ?? null);
 
-    // Validate required fields
+    
     if (
         $foodName === "" ||
         $categoryId === "" ||
@@ -70,7 +70,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $error = "Pickup time must be before expiry time.";
     } else {
 
-        // Confirm that the selected category exists
+       
         $checkCategory = $conn->prepare(
             "SELECT id FROM categories WHERE id = :id"
         );
@@ -80,7 +80,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $error = "Invalid food category.";
         } else {
 
-            // Freshness Guard: the expiry must be within the safe time of this category
+           
             $freshnessError = $donation->checkFreshness(
                 $categoryId,
                 $expiryTime,
@@ -109,7 +109,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                     $success = "Food donation added successfully!";
 
-                    // Save the photo (if the donor chose one)
+                   
                     if (ImageUpload::hasFile($_FILES['image'] ?? null)) {
 
                         $fileName = ImageUpload::save($_FILES['image']);
@@ -170,7 +170,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
     </style>
 
-    <!-- Second Serve design system -->
+    
     <meta name="theme-color" content="#0f7a52">
     <link rel="icon" href="../assets/images/logo.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../assets/css/style.css">
@@ -311,7 +311,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 </div>
 <script>
-// Check the photo in the browser before the form is sent
+
 const photoInput = document.querySelector("input[name='image']");
 
 photoInput.addEventListener("change", function () {
