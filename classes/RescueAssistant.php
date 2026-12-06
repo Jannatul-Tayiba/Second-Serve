@@ -280,6 +280,29 @@ class RescueAssistant {
     }
 
 
+    // A suggestion card for a donation that the AI picked.
+    // $pub comes from FoodTools::findAvailableById(), $reason is the AI's reason.
+    public function cardFromPublic($pub, $reason) {
+
+        $seconds = max(0, (int) $pub['minutes_left'] * 60);
+
+        return [
+            'id' => (int) $pub['id'],
+            'food_name' => $pub['food_name'],
+            'category' => $pub['category'],
+            'portions_available' => (int) $pub['portions_available'],
+            'location' => $pub['location'],
+            'expires_at' => $pub['expires_at'],
+            'time_left' => $this->formatLeft($seconds),
+            'priority' => $this->priorityFor($seconds),
+            'score' => 0,
+            'reasons' => ($reason !== '' ? [$reason] : []),
+            'donor_name' => $pub['donor_name'],
+            'link' => "find-food.php?search=" . rawurlencode($pub['food_name'])
+        ];
+    }
+
+
     // ---------- Small helpers ----------
 
     // How many people? (the first number in the text, or "me", "alone")

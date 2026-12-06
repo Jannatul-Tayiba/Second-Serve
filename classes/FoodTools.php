@@ -241,6 +241,39 @@ class FoodTools {
     }
 
 
+    // One available donation by id (public facts only), or null.
+    // The agent assistant uses it to check that the donations the AI picked really exist.
+    public function findAvailableById($id) {
+
+        $stmt = $this->conn->prepare(
+            "SELECT donations.id,
+                    donations.food_name,
+                    donations.quantity,
+                    donations.location,
+                    donations.pickup_time,
+                    donations.expiry_time,
+                    donations.description,
+                    categories.category_name,
+                    users.name AS donor_name
+             FROM donations
+             JOIN categories
+               ON donations.category_id = categories.id
+             JOIN users
+               ON donations.user_id = users.id
+             WHERE donations.id = :id
+             AND donations.status = 'available'
+             AND donations.quantity > 0
+             AND donations.expiry_time > NOW()"
+        );
+
+        $stmt->execute([':id' => (int) $id]);
+
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $row ? $this->publicDonation($row) : null;
+    }
+
+
     // ---------- Small helpers ----------
 
     // Hints that tell the AI app these tools only read data
