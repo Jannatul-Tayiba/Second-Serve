@@ -2,7 +2,6 @@
 
 session_start();
 
-// Only logged-in users can see this page
 if (!isset($_SESSION["user_id"])) {
     header("Location: login.php");
     exit;
@@ -20,7 +19,6 @@ $user = new User($db);
 $userId = $_SESSION["user_id"];
 $role = $_SESSION["user_role"];
 
-// Where the "Back" button goes depends on the user's role
 if ($role === "donor") {
     $homeLink = "dashboard.php";
     $homeText = "Dashboard";
@@ -32,14 +30,12 @@ if ($role === "donor") {
     $homeText = "Dashboard";
 }
 
-// Messages shown on the page
 $profileErrors = [];
 $profileSuccess = "";
 $passwordErrors = [];
 $passwordSuccess = "";
 $generalError = "";
 
-// Default values (used if the database fails)
 $currentUser = [
     "email" => $_SESSION["user_email"] ?? "",
     "role" => $role,
@@ -51,10 +47,8 @@ $formAddress = "";
 
 try {
 
-    // Load the logged-in user's data
     $found = $user->findById($userId);
 
-    // If the account no longer exists, log out
     if (!$found) {
         header("Location: ../logout.php");
         exit;
@@ -67,12 +61,10 @@ try {
 
     if ($_SERVER["REQUEST_METHOD"] === "POST") {
         
-        // Block fake requests from other websites
         Csrf::requireValid();
 
         $action = $_POST["action"] ?? "";
 
-        // ---------- Update name, phone, address ----------
         if ($action === "update_profile") {
 
             $formName = trim($_POST["name"] ?? "");
@@ -97,7 +89,6 @@ try {
 
                 if ($user->updateProfile($userId, $formName, $formPhone, $formAddress)) {
 
-                    // Keep the greeting in the navbar up to date
                     $_SESSION["user_name"] = $formName;
                     $profileSuccess = "Your profile was updated.";
 
@@ -107,7 +98,6 @@ try {
             }
         }
 
-        // ---------- Change password ----------
         if ($action === "change_password") {
 
             $currentPassword = $_POST["current_password"] ?? "";
@@ -136,7 +126,6 @@ try {
 
                 if ($user->updatePassword($userId, $newPassword)) {
 
-                    // New session id after a security change
                     session_regenerate_id(true);
                     $passwordSuccess = "Your password was changed.";
 
@@ -149,7 +138,6 @@ try {
 
 } catch (PDOException $e) {
 
-    // The real error goes to the server log, the user sees a friendly message
     error_log("Profile page error: " . $e->getMessage());
     $generalError = "Something went wrong. Please try again.";
 }
@@ -172,7 +160,6 @@ try {
           rel="stylesheet">
 
 
-    <!-- Second Serve design system -->
     <meta name="theme-color" content="#0f7a52">
     <link rel="icon" href="../assets/images/logo.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../assets/css/style.css">
@@ -227,7 +214,6 @@ try {
 
         <div class="row g-4">
 
-            <!-- ========== Account information ========== -->
             <div class="col-lg-6">
 
                 <div class="card shadow-sm border-0 p-4 h-100">
@@ -327,7 +313,6 @@ try {
             </div>
 
 
-            <!-- ========== Change password ========== -->
             <div class="col-lg-6">
 
                 <div class="card shadow-sm border-0 p-4 h-100">
@@ -416,7 +401,6 @@ try {
 
 
     <script>
-        // Check the forms in the browser before they are sent to the server
         const forms = document.querySelectorAll(".needs-validation");
 
         forms.forEach(function (form) {
@@ -426,7 +410,6 @@ try {
                 const newPass = form.querySelector("#new_password");
                 const confirmPass = form.querySelector("#confirm_password");
 
-                // Make the "confirm" field invalid if the passwords differ
                 if (newPass && confirmPass) {
                     if (newPass.value !== confirmPass.value) {
                         confirmPass.setCustomValidity("Passwords do not match.");
