@@ -8,7 +8,6 @@ require_once "../classes/Donation.php";
 require_once "../classes/Csrf.php";
 require_once "../classes/Notification.php";
 
-// Only recipients can access this page
 if (
     !isset($_SESSION['user_id']) ||
     !isset($_SESSION['user_role']) ||
@@ -26,7 +25,6 @@ $notificationObj = new Notification($conn);
 $notificationObj->createPickupReminders($_SESSION['user_id']);
 $unreadCount = $notificationObj->countUnread($_SESSION['user_id']);
 
-// Values from the search form (they travel in the address bar)
 $search = mb_substr(trim($_GET['search'] ?? ''), 0, 100);
 $categoryId = (int) ($_GET['category'] ?? 0);
 $page = max(1, (int) ($_GET['page'] ?? 1));
@@ -46,7 +44,6 @@ try {
 
     $totalPages = max(1, (int) ceil($totalItems / $perPage));
 
-    // If someone types a page number that is too big, show the last page
     if ($page > $totalPages) {
         $page = $totalPages;
     }
@@ -66,7 +63,6 @@ try {
     $error = "Something went wrong. Please try again.";
 }
 
-// Make a page link that keeps the search words and the category
 function pageUrl($page, $search, $categoryId) {
 
     $params = [];
@@ -84,7 +80,6 @@ function pageUrl($page, $search, $categoryId) {
     return "find-food.php?" . http_build_query($params);
 }
 
-// Numbers for the "Showing 1-10 of 23" text
 $startItem = $totalItems > 0 ? (($page - 1) * $perPage) + 1 : 0;
 $endItem = min($page * $perPage, $totalItems);
 
@@ -145,7 +140,6 @@ $hasFilter = ($search !== '' || $categoryId > 0);
     </style>
 
 
-    <!-- Second Serve design system -->
     <meta name="theme-color" content="#0f7a52">
     <link rel="icon" href="../assets/images/logo.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../assets/css/style.css">
@@ -182,7 +176,6 @@ $hasFilter = ($search !== '' || $categoryId > 0);
 
     </div>
 
-    <!-- Search and category filter -->
     <form method="GET" action="find-food.php" class="row g-2 mb-4">
 
         <div class="col-12 col-md-5">
@@ -237,7 +230,6 @@ $hasFilter = ($search !== '' || $categoryId > 0);
             Showing <?= $startItem ?>-<?= $endItem ?> of <?= $totalItems ?> foods
         </p>
 
-        <!-- Food Cards -->
         <div class="row g-4" id="foodContainer">
 
             <?php foreach ($donations as $item): ?>
@@ -298,7 +290,6 @@ $hasFilter = ($search !== '' || $categoryId > 0);
                                 <?php echo htmlspecialchars($item['description'] ?? 'No description'); ?>
                             </p>
 
-                            <!-- Food Request Form -->
                             <form class="request-form">
                                 <?= Csrf::field() ?>
                                 <input type="hidden"
@@ -361,7 +352,6 @@ $hasFilter = ($search !== '' || $categoryId > 0);
 
         </div>
 
-        <!-- Pagination -->
         <?php if ($totalPages > 1): ?>
 
             <nav aria-label="Food pages" class="mt-4">
@@ -426,12 +416,9 @@ $hasFilter = ($search !== '' || $categoryId > 0);
 </div>
 
 
-<!-- JavaScript: Food Request -->
 
 <script>
 
-// Freshness Guard + Smart Rescue Priority:
-// live countdown and a priority badge on every food card
 function updateCountdowns() {
 
     const now = Math.floor(Date.now() / 1000);
@@ -441,7 +428,6 @@ function updateCountdowns() {
         const secondsLeft = parseInt(element.dataset.expiry, 10) - now;
         const item = element.closest(".food-item");
 
-        // Expired food is hidden automatically
         if (secondsLeft <= 0) {
             item.style.display = "none";
             return;
@@ -458,7 +444,6 @@ function updateCountdowns() {
 
         if (secondsLeft < 7200) {
 
-            // Less than 2 hours left
             element.className = "countdown fw-semibold text-danger";
 
             badge.textContent = "Urgent";
@@ -468,7 +453,6 @@ function updateCountdowns() {
 
         } else if (secondsLeft < 21600) {
 
-            // Less than 6 hours left
             element.className = "countdown fw-semibold text-warning-emphasis";
 
             badge.textContent = "Expiring soon";
@@ -478,7 +462,6 @@ function updateCountdowns() {
 
         } else {
 
-            // Plenty of time
             element.className = "countdown fw-semibold text-success";
 
             badge.className = "badge priority-badge d-none ms-2";
@@ -491,7 +474,6 @@ function updateCountdowns() {
 updateCountdowns();
 setInterval(updateCountdowns, 1000);
 
-// Submit food request using Fetch API
 const requestForms = document.querySelectorAll(".request-form");
 
 requestForms.forEach(function(form) {
@@ -503,7 +485,6 @@ requestForms.forEach(function(form) {
         const button = form.querySelector("button[type='submit']");
         const messageBox = form.querySelector(".request-message");
 
-        // Get form data
         const formData = new FormData(form);
 
         button.disabled = true;
@@ -513,7 +494,6 @@ requestForms.forEach(function(form) {
 
         try {
 
-            // Send request to PHP API
             const response = await fetch("../api/requests.php", {
                 method: "POST",
                 body: formData
