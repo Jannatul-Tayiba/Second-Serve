@@ -23,23 +23,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     } else {
 
-        // Find user using email
         $userData = $user->findByEmail($email);
 
-        // Verify password
         if ($userData && password_verify($password, $userData["password"])) {
 
-            // Regenerate session ID for security
             session_regenerate_id(true);
 
-            // Store user information in session
             $_SESSION["user_id"] = $userData["id"];
             $_SESSION["user_name"] = $userData["name"];
             $_SESSION["user_email"] = $userData["email"];
             $_SESSION["user_role"] = $userData["role"];
 
-            // Redirect to dashboard
-            // Admins go to the admin dashboard, everyone else to the normal one
             if ($userData["role"] === "admin") {
                 header("Location: admin-dashboard.php");
             } else {
@@ -91,7 +85,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
     </style>
 
-    <!-- Second Serve design system -->
     <meta name="theme-color" content="#0f7a52">
     <link rel="icon" href="../assets/images/logo.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../assets/css/style.css">
