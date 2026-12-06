@@ -1,8 +1,5 @@
 <?php
-// Feedback box for one completed donation.
-// The page that includes this file must set:
-//   $feedbackDonationId  (the donation id)
-//   $feedbackGiven       (true if this user already gave feedback)
+
 ?>
 
 <div class="feedback-box mt-3">

@@ -1,8 +1,6 @@
 <?php
 
-// Small helpers used by many pages: inline icons and food pictures
 
-// An inline SVG icon. It takes the colour of the text around it.
 function icon($name, $size = 24, $class = '') {
 
     $paths = [
@@ -43,7 +41,7 @@ function icon($name, $size = 24, $class = '') {
            'stroke-linejoin="round" aria-hidden="true">' . $paths[$name] . '</svg>';
 }
 
-// The icon and the colour class of a food category
+
 function categoryLook($categoryName) {
 
     $name = mb_strtolower($categoryName);
@@ -71,9 +69,7 @@ function categoryLook($categoryName) {
     return ['grid', 'cat-other'];
 }
 
-// The picture on top of a food card:
-// the real photo, or a coloured tile with the category icon.
-// Use it only in files inside the pages folder.
+
 function foodVisual($image, $foodName, $categoryName, $height = 190) {
 
     if (!empty($image)) {
