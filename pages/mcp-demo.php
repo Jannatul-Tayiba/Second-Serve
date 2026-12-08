@@ -14,6 +14,7 @@
           rel="stylesheet">
 
 
+    <!-- Second Serve design system -->
     <meta name="theme-color" content="#0f7a52">
     <link rel="icon" href="../assets/images/logo.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../assets/css/style.css">
@@ -40,6 +41,7 @@
 
         <div class="row g-4">
 
+            <!-- Buttons -->
             <div class="col-lg-5">
 
                 <div class="card shadow-sm border-0 mb-3">
@@ -125,6 +127,7 @@
 
             </div>
 
+            <!-- Messages -->
             <div class="col-lg-7">
 
                 <div class="card shadow-sm border-0 mb-3">
@@ -156,12 +159,14 @@
         const requestBox = document.getElementById("requestBox");
         const responseBox = document.getElementById("responseBox");
 
+        // The newest MCP version sends its version and client details in _meta
         const newMeta = {
             "io.modelcontextprotocol/protocolVersion": "2026-07-28",
             "io.modelcontextprotocol/clientInfo": { name: "second-serve-demo", version: "1.0.0" },
             "io.modelcontextprotocol/clientCapabilities": {}
         };
 
+        // Send one MCP (JSON-RPC) message and show both sides
         async function sendMessage(method, params) {
 
             const body = { jsonrpc: "2.0", id: counter++, method: method };
@@ -191,6 +196,7 @@
                 try {
                     shown = JSON.stringify(JSON.parse(text), null, 2);
                 } catch (error) {
+                    // not JSON, show the text as it is
                 }
 
                 responseBox.textContent =
@@ -202,6 +208,7 @@
             }
         }
 
+        // Call one tool
         function callTool(name, args) {
             sendMessage("tools/call", { name: name, arguments: args });
         }

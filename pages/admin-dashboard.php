@@ -2,7 +2,7 @@
 
 session_start();
 
-
+// Only admins can open this page
 if (
     !isset($_SESSION['user_id']) ||
     !isset($_SESSION['user_role']) ||
@@ -40,7 +40,7 @@ try {
     $error = "Something went wrong. Please try again.";
 }
 
-
+// The cards at the top: title, number, small text
 $cards = [
     [
         "Total Users",
@@ -75,7 +75,7 @@ $cards = [
     ]
 ];
 
-
+// Badge colour for each donation status
 $statusBadges = [
     "available"      => "bg-success",
     "fully_reserved" => "bg-warning text-dark",
@@ -102,7 +102,7 @@ $statusBadges = [
           rel="stylesheet">
 
 
-
+    <!-- Second Serve design system -->
     <meta name="theme-color" content="#0f7a52">
     <link rel="icon" href="../assets/images/logo.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../assets/css/style.css">
@@ -154,11 +154,11 @@ $statusBadges = [
             </div>
         <?php endif; ?>
 
-        
+        <!-- Message area for the Remove button -->
         <div id="adminMessage"></div>
 
 
-    
+        <!-- Stat cards -->
         <div class="row g-3 mb-4">
 
             <?php foreach ($cards as $card): ?>
@@ -271,7 +271,7 @@ $statusBadges = [
         </div>
 
 
-       
+        <!-- Feedback -->
         <div class="card shadow-sm border-0 mb-4">
 
             <div class="card-body">
@@ -342,7 +342,7 @@ $statusBadges = [
         </div>
 
 
-      
+        <!-- Users -->
         <div class="card shadow-sm border-0">
 
             <div class="card-body">
@@ -391,14 +391,14 @@ $statusBadges = [
 
 
     <script>
-      
+        // Show a message at the top of the page
         function showMessage(text, type) {
             const box = document.getElementById("adminMessage");
             box.innerHTML = '<div class="alert alert-' + type + '"></div>';
             box.firstChild.textContent = text;
         }
 
-      
+        // Remove a donation without reloading the page
         document.querySelectorAll(".remove-btn").forEach(function (button) {
 
             button.addEventListener("click", async function () {
@@ -412,7 +412,7 @@ $statusBadges = [
                 const formData = new FormData();
                 formData.append("donation_id", button.dataset.donationId);
                 formData.append("csrf_token", document.querySelector('meta[name="csrf-token"]').content);
-              
+                // Loading indicator
                 button.disabled = true;
                 button.innerHTML =
                     '<span class="spinner-border spinner-border-sm me-1"></span>Removing...';
@@ -430,7 +430,7 @@ $statusBadges = [
                         throw new Error(result.message || "Request failed.");
                     }
 
-                   
+                    // Remove the row from the table
                     button.closest("tr").remove();
 
                     showMessage(result.message, "success");

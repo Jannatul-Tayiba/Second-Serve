@@ -7,10 +7,8 @@
 
 class McpServer {
 
-    // The newest MCP version: no session, starts with server/discover
     const NEW_VERSION = '2026-07-28';
 
-    // Older versions: they start with the "initialize" handshake
     const LEGACY_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 
     private $tools;
@@ -19,11 +17,8 @@ class McpServer {
         $this->tools = $tools;
     }
 
-    // Handle one JSON-RPC message.
-    // Returns [HTTP status code, answer as an array or null for "no answer"].
     public function handle($message, $headerVersion = '') {
 
-        // A valid message is an object with jsonrpc "2.0" and a method name
         if (!is_array($message) ||
             ($message['jsonrpc'] ?? '') !== '2.0' ||
             !isset($message['method']) ||
@@ -39,7 +34,6 @@ class McpServer {
             $params = [];
         }
 
-        // A message without an "id" is a notification: nothing is sent back
         if (!array_key_exists('id', $message)) {
             return [202, null];
         }
@@ -50,7 +44,6 @@ class McpServer {
             return [400, $this->error(null, -32600, "Invalid Request")];
         }
 
-        // The newest MCP version writes its version inside params._meta
         $metaVersion = $params['_meta']['io.modelcontextprotocol/protocolVersion'] ?? null;
 
         $isNew = $method === 'server/discover'
@@ -107,7 +100,6 @@ class McpServer {
 
         } catch (InvalidArgumentException $e) {
 
-            // For example an unknown tool name
             return [200, $this->error($id, -32602, $e->getMessage())];
         }
 
@@ -115,9 +107,7 @@ class McpServer {
     }
 
 
-    // ---------- The methods ----------
 
-    // Older versions: the first message of every connection
     private function initialize($params) {
 
         $requested = $params['protocolVersion'] ?? '';
@@ -136,7 +126,6 @@ class McpServer {
         ];
     }
 
-    // Newest version: "who are you and what can you do?"
     private function discover() {
 
         return [
@@ -152,7 +141,6 @@ class McpServer {
 
         $result = ['tools' => $this->tools->definitions()];
 
-        // The newest version asks for cache hints on lists
         if ($isNew) {
             $result['ttlMs'] = 3600000;
             $result['cacheScope'] = 'public';
@@ -166,7 +154,6 @@ class McpServer {
         $name = $params['name'] ?? '';
         $arguments = $params['arguments'] ?? [];
 
-        // An unknown tool is a protocol error (handled in handle())
         if (!is_string($name) || !$this->tools->has($name)) {
             throw new InvalidArgumentException(
                 "Unknown tool: " . (is_string($name) ? $name : '')
@@ -185,12 +172,10 @@ class McpServer {
 
         } catch (InvalidArgumentException $e) {
 
-            // Wrong inputs: tell the AI what was wrong so it can try again
             return $this->toolResult($e->getMessage(), true);
 
         } catch (PDOException $e) {
 
-            // The real error goes to the log
             error_log("MCP tool error: " . $e->getMessage());
 
             return $this->toolResult("Could not read the data. Please try again.", true);
@@ -198,9 +183,7 @@ class McpServer {
     }
 
 
-    // ---------- Small helpers ----------
 
-    // The result of a tool: text for the AI, and the same data as structured data
     private function toolResult($data, $isError) {
 
         $text = is_string($data)
@@ -242,7 +225,6 @@ class McpServer {
 
         $result = (array) $result;
 
-        // The newest version needs a resultType and the server identity
         if ($isNew) {
             $result['resultType'] = 'complete';
             $result['_meta'] = [
@@ -250,7 +232,6 @@ class McpServer {
             ];
         }
 
-        // An empty result must be sent as {} and not as []
         if (empty($result)) {
             $result = new stdClass();
         }

@@ -183,7 +183,7 @@ class Donation {
 
 
     // Build the WHERE part for the search box and category filter
-    private function buildAvailableFilter($search, $categoryId) {
+    private function buildAvailableFilter($search, $categoryId, $maxHours = 0) {
 
         // Food must be available, not expired and still in stock
         $where = "donations.status = 'available'
@@ -208,6 +208,13 @@ class Donation {
             $params[":s3"] = $like;
         }
 
+        // Only food that expires within the next few hours
+        // ((int) makes sure that only a whole number goes into the SQL)
+        if ($maxHours > 0) {
+
+            $where .= " AND donations.expiry_time <= NOW() + INTERVAL " . (int) $maxHours . " HOUR";
+        }
+
         // Filter by one category
         if ($categoryId > 0) {
 
@@ -221,9 +228,9 @@ class Donation {
 
 
     // Count how many donations match the search and filter
-    public function countAvailableDonations($search, $categoryId) {
+    public function countAvailableDonations($search, $categoryId, $maxHours = 0) {
 
-        list($where, $params) = $this->buildAvailableFilter($search, $categoryId);
+        list($where, $params) = $this->buildAvailableFilter($search, $categoryId, $maxHours);
 
         $query = "SELECT COUNT(*)
                   FROM donations
@@ -248,9 +255,18 @@ class Donation {
 
 
     // Get one page of available donations (search + filter + pagination)
-    public function searchAvailableDonations($search, $categoryId, $limit, $offset) {
+    public function searchAvailableDonations($search, $categoryId, $limit, $offset, $maxHours = 0, $sort = 'expiry') {
 
-        list($where, $params) = $this->buildAvailableFilter($search, $categoryId);
+        list($where, $params) = $this->buildAvailableFilter($search, $categoryId, $maxHours);
+
+        // Only these orders are allowed (the text goes into the SQL, so it is never taken from the user)
+        $orders = [
+            'expiry'   => "donations.expiry_time ASC, donations.created_at DESC",
+            'newest'   => "donations.created_at DESC",
+            'portions' => "donations.quantity DESC, donations.expiry_time ASC"
+        ];
+
+        $orderBy = $orders[$sort] ?? $orders['expiry'];
 
         $query = "SELECT
                     donations.*,
@@ -266,8 +282,7 @@ class Donation {
 
                   WHERE " . $where . "
 
-                  ORDER BY donations.expiry_time ASC,
-                  donations.created_at DESC
+                  ORDER BY " . $orderBy . "
                   LIMIT :limit OFFSET :offset";
 
         $stmt = $this->conn->prepare($query);

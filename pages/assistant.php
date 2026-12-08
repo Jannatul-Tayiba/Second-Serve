@@ -2,7 +2,7 @@
 
 session_start();
 
-
+// Only logged-in donors and recipients can use the assistant
 if (!isset($_SESSION["user_id"])) {
     header("Location: login.php");
     exit;
@@ -32,6 +32,7 @@ $donation = new Donation($conn);
 
 $categories = $donation->getCategories();
 
+// The "Back" button depends on the role
 if ($role === "donor") {
     $homeLink = "dashboard.php";
     $homeText = "Dashboard";
@@ -59,6 +60,7 @@ if ($role === "donor") {
           rel="stylesheet">
 
 
+    <!-- Second Serve design system -->
     <meta name="theme-color" content="#0f7a52">
     <link rel="icon" href="../assets/images/logo.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../assets/css/style.css">
@@ -235,8 +237,10 @@ if ($role === "donor") {
         const engineBadge = document.getElementById("engineBadge");
         const button = document.getElementById("assistantButton");
 
+        // The number of people the assistant understood (used as the default quantity)
         let peopleHint = 1;
 
+        // Make an element with a class and text (textContent keeps the page safe)
         function make(tag, className, text) {
 
             const node = document.createElement(tag);
@@ -252,6 +256,7 @@ if ($role === "donor") {
             return node;
         }
 
+        // The badge of a priority
         function priorityBadge(priority) {
 
             if (priority === "urgent") {
@@ -265,6 +270,7 @@ if ($role === "donor") {
             return make("span", "badge bg-success", "Fresh");
         }
 
+        // The "Confirm request" part of a card: the person decides, not the AI
         function confirmBox(item) {
 
             const box = make("div", "confirm-box");
@@ -335,6 +341,7 @@ if ($role === "donor") {
             return box;
         }
 
+        // A card for one food suggestion (recipient)
         function suggestionCard(item) {
 
             const column = make("div", "col-md-6");
@@ -370,6 +377,7 @@ if ($role === "donor") {
             return column;
         }
 
+        // A card for one donation (donor)
         function priorityCard(item) {
 
             const column = make("div", "col-md-6");
@@ -399,6 +407,7 @@ if ($role === "donor") {
             return column;
         }
 
+        // The AI's answer and the tools it used
         function aiAnswerBlock(data) {
 
             const block = make("div", "assistant-answer mb-3");
@@ -431,6 +440,7 @@ if ($role === "donor") {
             return block;
         }
 
+        // Show the answer of the API
         function showResult(data) {
 
             resultsBox.innerHTML = "";
@@ -517,6 +527,7 @@ if ($role === "donor") {
             }
         }
 
+        // Ask the assistant (Fetch, no page reload)
         async function askAssistant() {
 
             const formData = new FormData();
@@ -529,6 +540,7 @@ if ($role === "donor") {
 
             const oldText = button.textContent;
 
+            // Loading indicator
             button.disabled = true;
             button.innerHTML =
                 '<span class="spinner-border spinner-border-sm me-1"></span>Thinking...';
@@ -578,6 +590,7 @@ if ($role === "donor") {
 
             button.addEventListener("click", askAssistant);
 
+            // Donors see their priorities as soon as the page opens
             askAssistant();
         }
     </script>

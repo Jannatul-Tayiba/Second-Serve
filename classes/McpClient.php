@@ -13,10 +13,8 @@ class McpClient {
     private $timeout;
     private $nextId = 1;
 
-    // 'new' (server/discover) or 'legacy' (initialize)
     private $mode = '';
 
-    // Sent in the MCP-Protocol-Version header
     private $headerVersion = '';
 
     public function __construct($url, $timeout = 10) {
@@ -24,8 +22,6 @@ class McpClient {
         $this->timeout = (int) $timeout;
     }
 
-    // Say hello to the server. Tries the newest way first, then the older way.
-    // Returns 'new' or 'legacy'.
     public function connect() {
 
         try {
@@ -38,7 +34,6 @@ class McpClient {
             return 'new';
 
         } catch (RuntimeException $e) {
-            // The server may only know the older way
         }
 
         $this->mode = 'legacy';
@@ -52,13 +47,11 @@ class McpClient {
 
         $this->headerVersion = $result['protocolVersion'] ?? self::LEGACY_VERSION;
 
-        // Tell the server we are ready (a notification has no id and gets no answer)
         $this->post(['jsonrpc' => '2.0', 'method' => 'notifications/initialized']);
 
         return 'legacy';
     }
 
-    // The tools of the server: name, description and inputSchema of each
     public function listTools() {
 
         $result = $this->send('tools/list', []);
@@ -66,13 +59,10 @@ class McpClient {
         return $result['tools'] ?? [];
     }
 
-    // Call one tool and return its answer as text.
-    // A tool error also comes back as text, so the AI can read it.
     public function callTool($name, $arguments) {
 
         $result = $this->send('tools/call', [
             'name' => $name,
-            // (object) makes an empty list become {} and not []
             'arguments' => (object) $arguments
         ]);
 
@@ -95,12 +85,9 @@ class McpClient {
     }
 
 
-    // ---------- Sending messages ----------
 
-    // Send one request and return its "result". An MCP error becomes an exception.
     private function send($method, $params) {
 
-        // The newest version writes its version and client details inside _meta
         if ($this->mode === 'new') {
 
             $params['_meta'] = [
@@ -141,7 +128,6 @@ class McpClient {
         return $data['result'] ?? [];
     }
 
-    // One HTTP POST. Returns [status code, body text].
     private function post($message) {
 
         $headers = [
@@ -177,7 +163,6 @@ class McpClient {
         return [$status, (string) $body];
     }
 
-    // The answer is JSON, or (from some servers) a Server-Sent Events text with "data:" lines
     private function readBody($body) {
 
         $body = trim($body);

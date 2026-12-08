@@ -1,12 +1,9 @@
-// Small helpers shared by every page
 (function () {
 
 
-// 1. After a normal form is sent, the submit button shows a spinner.
-//    This also stops a double click from sending the form twice.
+
 document.addEventListener("submit", function (event) {
 
-    // Fetch forms and forms with a browser check already stopped the event
     if (event.defaultPrevented) {
         return;
     }
@@ -19,7 +16,6 @@ document.addEventListener("submit", function (event) {
         return;
     }
 
-    // Wait one moment so the form data is collected before the button is disabled
     setTimeout(function () {
 
         button.dataset.originalHtml = button.innerHTML;
@@ -30,7 +26,6 @@ document.addEventListener("submit", function (event) {
     }, 0);
 });
 
-// If the person comes back with the browser Back button, make the button normal again
 window.addEventListener("pageshow", function (event) {
 
     if (!event.persisted) {
@@ -43,7 +38,6 @@ window.addEventListener("pageshow", function (event) {
     });
 });
 
-// 2. Success messages fade away after a few seconds
 document.querySelectorAll(".alert-success").forEach(function (alertBox) {
 
     setTimeout(function () {
@@ -58,7 +52,6 @@ document.querySelectorAll(".alert-success").forEach(function (alertBox) {
     }, 6000);
 });
 
-// 3. The navbar button of the page you are on gets the "active" look
 const currentPage = window.location.pathname.split("/").pop();
 
 document.querySelectorAll(".navbar a.btn[href]").forEach(function (link) {

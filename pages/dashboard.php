@@ -7,7 +7,7 @@ if (!isset($_SESSION["user_id"])) {
     exit;
 }
 
-
+// Only donors use this dashboard. Others go to their own page.
 if ($_SESSION["user_role"] === "recipient") {
     header("Location: find-food.php");
     exit;
@@ -39,6 +39,7 @@ $totalDonations = $donation->countDonations($userId);
 $availableFood = $donation->countAvailable($userId);
 $unreadCount = (new Notification($db))->countUnread($userId);
 
+// Requests that wait for this donor, and portions already picked up
 $stmt = $db->prepare(
     "SELECT COALESCE(SUM(dr.status = 'pending'), 0) AS pending,
             COALESCE(SUM(CASE WHEN dr.status = 'completed' THEN dr.requested_quantity ELSE 0 END), 0) AS rescued
@@ -79,6 +80,7 @@ $safeTimes = $db->query(
           rel="stylesheet">
 
 
+    <!-- Second Serve design system -->
     <meta name="theme-color" content="#0f7a52">
     <link rel="icon" href="../assets/images/logo.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../assets/css/style.css">
@@ -150,6 +152,7 @@ $safeTimes = $db->query(
 
     <div class="container py-4">
 
+        <!-- Numbers -->
         <div class="row g-3 mb-4">
 
             <div class="col-6 col-lg-3">
@@ -197,6 +200,7 @@ $safeTimes = $db->query(
 
         <div class="row g-4">
 
+            <!-- Quick actions -->
             <div class="col-lg-8">
 
                 <h5 class="mb-3">Quick actions</h5>
@@ -259,6 +263,7 @@ $safeTimes = $db->query(
 
             </div>
 
+            <!-- Freshness Guard tips -->
             <div class="col-lg-4">
 
                 <h5 class="mb-3">Safe sharing times</h5>

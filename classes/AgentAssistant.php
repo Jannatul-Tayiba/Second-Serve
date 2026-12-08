@@ -17,7 +17,6 @@ class AgentAssistant {
     private $tools;
     private $config;
 
-    // The MCP client (or null) and the list of tools the AI may use
     private $mcp = null;
     private $toolList = null;
 
@@ -26,7 +25,6 @@ class AgentAssistant {
         $this->config = $config;
     }
 
-    // Returns ['answer' => text, 'picks' => [...], 'trace' => [...], 'model' => name]
     public function run($userMessage) {
 
         $this->prepareTools();
@@ -47,13 +45,11 @@ class AgentAssistant {
 
             $toolCalls = $reply['tool_calls'] ?? [];
 
-            // No tool wanted: this is the final answer
             if (empty($toolCalls)) {
                 $finalText = $reply['content'] ?? '';
                 break;
             }
 
-            // Keep the model's message, then answer every tool call
             $messages[] = $reply;
 
             foreach ($toolCalls as $call) {
@@ -75,7 +71,6 @@ class AgentAssistant {
             }
         }
 
-        // The model used all its steps: ask once more for the final answer, no more tools
         if ($finalText === null) {
 
             $reply = $this->askModel($messages, $toolDefinitions, 'none');
@@ -98,10 +93,7 @@ class AgentAssistant {
     }
 
 
-    // ---------- The tools: through MCP, or directly ----------
 
-    // Connect to the MCP server and read its tool list.
-    // If that fails, the tools of FoodTools are used directly.
     private function prepareTools() {
 
         $this->mcp = null;
@@ -133,9 +125,7 @@ class AgentAssistant {
     }
 
 
-    // ---------- Talking to OpenRouter ----------
 
-    // One call to the chat completions API. Returns the model's message.
     private function askModel($messages, $toolDefinitions, $toolChoice) {
 
         $payload = [
@@ -191,7 +181,6 @@ class AgentAssistant {
         return $data['choices'][0]['message'];
     }
 
-    // The tools in the format the AI service wants
     private function toolsForModel() {
 
         $list = [];
@@ -211,10 +200,8 @@ class AgentAssistant {
         return $list;
     }
 
-    // Run one tool and return its result as text for the model
     private function runTool($name, $arguments) {
 
-        // Through MCP: the MCP server runs the tool and sends the answer back
         if ($this->mcp !== null) {
 
             try {
@@ -253,7 +240,6 @@ class AgentAssistant {
     }
 
 
-    // ---------- The instructions and the answer ----------
 
     private function systemPrompt() {
 
@@ -272,12 +258,10 @@ class AgentAssistant {
              . 'with at most 3 picks, or an empty picks list if nothing fits.';
     }
 
-    // Read the JSON the model sent back. If it is not JSON, use the text as the answer.
     private function parseAnswer($text) {
 
         $text = trim((string) $text);
 
-        // Remove ```json fences if the model added them
         $clean = preg_replace('/^```(?:json)?\s*|\s*```$/i', '', $text);
 
         $data = json_decode($clean, true);

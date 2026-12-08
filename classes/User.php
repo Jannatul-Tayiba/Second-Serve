@@ -5,12 +5,10 @@ class User {
     private $conn;
     private $table = "users";
 
-    // Constructor
     public function __construct($db) {
         $this->conn = $db;
     }
 
-    // Check whether email already exists
     public function emailExists($email) {
 
         $query = "SELECT id FROM " . $this->table .
@@ -23,7 +21,6 @@ class User {
         return $stmt->fetch() !== false;
     }
 
-    // Register a new user
     public function register($name, $email, $password, $phone, $address, $role) {
 
         $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
@@ -45,7 +42,6 @@ class User {
         return $stmt->execute();
     }
 
-    // Find user by email
     public function findByEmail($email) {
 
         $query = "SELECT * FROM " . $this->table .
@@ -58,7 +54,6 @@ class User {
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    // Find user by id (used by the profile page)
     public function findById($id) {
 
         $query = "SELECT id, name, email, password, phone, address, role
@@ -72,7 +67,6 @@ class User {
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    // Update name, phone and address
     public function updateProfile($id, $name, $phone, $address) {
 
         $query = "UPDATE " . $this->table .
@@ -89,7 +83,6 @@ class User {
         return $stmt->execute();
     }
 
-    // Save a new password (always stored as a hash)
     public function updatePassword($id, $newPassword) {
 
         $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);

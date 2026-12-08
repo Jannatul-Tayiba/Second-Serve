@@ -7,6 +7,7 @@ require_once __DIR__ . '/../classes/DonationRequest.php';
 require_once __DIR__ . '/../classes/Csrf.php';
 require_once __DIR__ . '/../classes/Notification.php';
 
+// Only recipients can open this page
 if (
     !isset($_SESSION['user_id']) ||
     !isset($_SESSION['user_role']) ||
@@ -37,6 +38,7 @@ try {
     $error = "Something went wrong. Please try again.";
 }
 
+// Badge colour for each status
 $badgeClasses = [
     "pending"   => "bg-warning text-dark",
     "approved"  => "bg-success",
@@ -63,6 +65,7 @@ $badgeClasses = [
           rel="stylesheet">
 
 
+    <!-- Second Serve design system -->
     <meta name="theme-color" content="#0f7a52">
     <link rel="icon" href="../assets/images/logo.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../assets/css/style.css">
@@ -245,6 +248,7 @@ $badgeClasses = [
 
 
     <script>
+        // Cancel a pending request without reloading the page
         document.querySelectorAll(".cancel-btn").forEach(function (button) {
 
             button.addEventListener("click", async function () {
@@ -261,6 +265,7 @@ $badgeClasses = [
                 formData.append("request_id", button.dataset.requestId);
                 formData.append("csrf_token", document.querySelector('meta[name="csrf-token"]').content);
 
+                // Loading indicator
                 button.disabled = true;
                 button.innerHTML =
                     '<span class="spinner-border spinner-border-sm me-1"></span>Cancelling...';
@@ -280,6 +285,7 @@ $badgeClasses = [
                         throw new Error(result.message || "Request failed.");
                     }
 
+                    // Update the card on the page
                     badge.textContent = "Cancelled";
                     badge.className = "badge status-badge bg-secondary";
 

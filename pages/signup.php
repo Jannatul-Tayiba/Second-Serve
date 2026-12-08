@@ -5,16 +5,20 @@ session_start();
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../classes/User.php';
 
+// Database connection
 $database = new Database();
 $db = $database->connect();
 
+// Create User object
 $user = new User($db);
 
 $errors = [];
 $success = "";
 
+// Check form submission
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
+    // Get form data
     $name = trim($_POST["name"] ?? "");
     $email = trim($_POST["email"] ?? "");
     $password = $_POST["password"] ?? "";
@@ -23,30 +27,37 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $address = trim($_POST["address"] ?? "");
     $role = $_POST["role"] ?? "";
 
+    // Validate name
     if (empty($name)) {
         $errors[] = "Name is required.";
     }
 
+    // Validate email
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $errors[] = "Please enter a valid email address.";
     }
 
+    // Validate password
     if (strlen($password) < 8) {
         $errors[] = "Password must be at least 8 characters.";
     }
 
+    // Check password confirmation
     if ($password !== $confirmPassword) {
         $errors[] = "Passwords do not match.";
     }
 
+    // Validate role
     if (!in_array($role, ["donor", "recipient"], true)) {
         $errors[] = "Please select a valid account type.";
     }
 
+    // Check duplicate email
     if (empty($errors) && $user->emailExists($email)) {
         $errors[] = "This email is already registered.";
     }
 
+    // Register user
     if (empty($errors)) {
 
         $result = $user->register(
@@ -76,6 +87,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     <title>Sign Up | Second Serve</title>
 
+    <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
 
@@ -100,6 +112,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
     </style>
 
+    <!-- Second Serve design system -->
     <meta name="theme-color" content="#0f7a52">
     <link rel="icon" href="../assets/images/logo.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../assets/css/style.css">
@@ -143,6 +156,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             <h4 class="text-center mb-4">Create Your Account</h4>
 
+            <!-- Success Message -->
             <?php if (!empty($success)): ?>
                 <div class="alert alert-success">
                     <?= htmlspecialchars($success) ?>
@@ -150,6 +164,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 </div>
             <?php endif; ?>
 
+            <!-- Error Messages -->
             <?php if (!empty($errors)): ?>
                 <div class="alert alert-danger">
                     <ul class="mb-0">
@@ -160,6 +175,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 </div>
             <?php endif; ?>
 
+            <!-- Signup Form -->
             <form method="POST" action="">
 
                 <div class="mb-3">

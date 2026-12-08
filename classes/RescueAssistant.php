@@ -10,7 +10,6 @@ class RescueAssistant {
     private $conn;
     private $donation;
 
-    // Words that hint at a food category (all lowercase)
     private $categoryWords = [
         'Cooked Food'   => ['cooked', 'rice', 'curry', 'biryani', 'meal', 'meals', 'lunch', 'dinner',
                             'khichuri', 'polao', 'chicken', 'beef', 'fish', 'dal'],
@@ -22,7 +21,6 @@ class RescueAssistant {
         'Packaged Food' => ['packaged', 'packet', 'packed', 'canned', 'noodles', 'snack', 'snacks', 'juice']
     ];
 
-    // Common words that are not a place or a food name
     private $ignoreWords = [
         'need', 'want', 'food', 'for', 'near', 'around', 'people', 'person', 'persons', 'family',
         'the', 'and', 'any', 'some', 'looking', 'find', 'get', 'please', 'can', 'you', 'have', 'has',
@@ -38,7 +36,6 @@ class RescueAssistant {
     }
 
 
-    // ---------- For a recipient: which food should I look at? ----------
 
     public function suggestForRecipient($text, $categoryId = 0) {
 
@@ -51,8 +48,6 @@ class RescueAssistant {
         $guessed = $this->guessCategory($lower, $categories);
         $keywords = $this->findKeywords($lower);
 
-        // A category chosen in the form is a filter.
-        // A category guessed from the words only gives extra points.
         $guessedId = $guessed ? $guessed['id'] : 0;
 
         $rows = $this->donation->searchAvailableDonations('', $categoryId, 100, 0);
@@ -69,7 +64,6 @@ class RescueAssistant {
             $timeLeft = $this->formatLeft($secondsLeft);
             $priority = $this->priorityFor($secondsLeft);
 
-            // 1. Urgency: food that will be wasted soon comes first
             if ($priority === 'urgent') {
                 $score += 40;
                 $reasons[] = "Expires in " . $timeLeft . ". Rescue it first.";
@@ -81,7 +75,6 @@ class RescueAssistant {
                 $reasons[] = "Fresh. It expires in " . $timeLeft . ".";
             }
 
-            // 2. Quantity: is there enough for the people?
             $portions = (int) $row['quantity'];
 
             if ($people > 0) {
@@ -95,7 +88,6 @@ class RescueAssistant {
                 }
             }
 
-            // 3. Words from the message: place first, then food name or category
             $place = mb_strtolower($row['location']);
 
             $what = mb_strtolower(
@@ -116,7 +108,6 @@ class RescueAssistant {
                 }
             }
 
-            // 4. A category guessed from the words
             if ($guessedId > 0 && (int) $row['category_id'] === $guessedId) {
                 $score += 20;
                 $reasons[] = "Category: " . $row['category_name'] . ".";
@@ -139,7 +130,6 @@ class RescueAssistant {
             ];
         }
 
-        // Highest score first. Same score: the food that expires first.
         usort($suggestions, function ($a, $b) {
 
             if ($a['score'] === $b['score']) {
@@ -164,7 +154,6 @@ class RescueAssistant {
             $note = "No place or food matched your words, so the food that expires first is shown.";
         }
 
-        // Tell the user what the assistant understood
         $categoryName = null;
 
         foreach ($categories as $category) {
@@ -192,7 +181,6 @@ class RescueAssistant {
     }
 
 
-    // ---------- For a donor: which of my donations needs attention first? ----------
 
     public function priorityForDonor($donorId) {
 
@@ -240,7 +228,6 @@ class RescueAssistant {
 
             $pendingTotal += $pending;
 
-            // Simple advice from the rules
             if ($pending > 0) {
                 $advice = "You have " . $pending . " pending request(s). "
                         . "Open Manage Requests and decide before the food expires.";
@@ -280,8 +267,6 @@ class RescueAssistant {
     }
 
 
-    // A suggestion card for a donation that the AI picked.
-    // $pub comes from FoodTools::findAvailableById(), $reason is the AI's reason.
     public function cardFromPublic($pub, $reason) {
 
         $seconds = max(0, (int) $pub['minutes_left'] * 60);
@@ -303,9 +288,7 @@ class RescueAssistant {
     }
 
 
-    // ---------- Small helpers ----------
 
-    // How many people? (the first number in the text, or "me", "alone")
     private function findPeople($lower) {
 
         if (preg_match('/\b(\d{1,3})\b/', $lower, $match) && (int) $match[1] > 0) {
@@ -319,7 +302,6 @@ class RescueAssistant {
         return 0;
     }
 
-    // Which category do the words point to? Returns ['id' => ..., 'name' => ...] or null
     private function guessCategory($lower, $categories) {
 
         $best = null;
@@ -329,7 +311,6 @@ class RescueAssistant {
 
             $hits = 0;
 
-            // The category name itself, for example "bakery items"
             if (mb_strpos($lower, mb_strtolower($category['category_name'])) !== false) {
                 $hits += 2;
             }
@@ -353,7 +334,6 @@ class RescueAssistant {
         return $best;
     }
 
-    // The hint words of one category
     private function wordsFor($categoryName) {
 
         foreach ($this->categoryWords as $name => $words) {
@@ -366,7 +346,6 @@ class RescueAssistant {
         return [];
     }
 
-    // Words that may be a place or a food name (up to 5)
     private function findKeywords($lower) {
 
         $tokens = preg_split('/[^\p{L}\p{N}]+/u', $lower, -1, PREG_SPLIT_NO_EMPTY);
@@ -393,7 +372,6 @@ class RescueAssistant {
         return array_slice($keywords, 0, 5);
     }
 
-    // urgent: under 2 hours, soon: under 6 hours, normal: more
     private function priorityFor($secondsLeft) {
 
         if ($secondsLeft < 7200) {
@@ -407,7 +385,6 @@ class RescueAssistant {
         return 'normal';
     }
 
-    // 4500 seconds -> "1h 15m"
     private function formatLeft($seconds) {
 
         $days = intdiv($seconds, 86400);

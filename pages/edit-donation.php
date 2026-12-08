@@ -23,6 +23,7 @@ if (!$donationId || $donationId <= 0) {
    showFriendlyError("This donation link is not valid.", 400);
 }
 
+// Get the selected donation
 $query = "SELECT * FROM donations
           WHERE id = :id AND user_id = :user_id
           AND status = 'available'
@@ -44,6 +45,7 @@ if (!$item) {
     showFriendlyError("This donation was not found or can no longer be edited.", 404);
 }
 
+// Get categories
 $categoryStmt = $conn->query(
     "SELECT * FROM categories ORDER BY category_name"
 );
@@ -63,6 +65,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $expiryTime = $_POST['expiry_time'] ?? '';
     $description = trim($_POST['description'] ?? '');
     
+    // Check the photo first ("" means the photo is fine or not chosen)
     $imageError = ImageUpload::validate($_FILES['image'] ?? null);
 
     if (
@@ -102,7 +105,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         } else {
 
-
+            // Freshness Guard: counted from the time the food was first posted,
+            // so editing cannot be used to make the food last longer
             $freshnessError = $donation->checkFreshness(
                 $categoryId,
                 $expiryTime,
@@ -127,6 +131,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     $description
                 );
 
+                // Save a new photo (if chosen) and remove the old one
                 $photoChanged = false;
 
                 if (ImageUpload::hasFile($_FILES['image'] ?? null)) {
@@ -141,6 +146,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     }
                 }
 
+                // Changing only the photo also counts as a saved change
                 if ($result || $photoChanged) {
                     header("Location: my-donations.php");
                     exit;
@@ -152,6 +158,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 }
 
+// Show the existing data in the form
 function formValue($field, $item) {
     return htmlspecialchars(
         $_POST[$field] ?? $item[$field] ?? '',

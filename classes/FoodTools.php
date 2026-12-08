@@ -1,7 +1,6 @@
 <?php
 
-// Read-only tools that an AI app can use through MCP.
-// None of them changes the database.
+
 
 class FoodTools {
 
@@ -13,7 +12,6 @@ class FoodTools {
         $this->donation = new Donation($conn);
     }
 
-    // The list of tools (name, description and the inputs each one accepts)
     public function definitions() {
 
         return [
@@ -90,7 +88,6 @@ class FoodTools {
         ];
     }
 
-    // Does a tool with this name exist?
     public function has($name) {
 
         foreach ($this->definitions() as $tool) {
@@ -102,7 +99,6 @@ class FoodTools {
         return false;
     }
 
-    // Run one tool. Wrong inputs throw InvalidArgumentException.
     public function run($name, $arguments) {
 
         switch ($name) {
@@ -121,7 +117,6 @@ class FoodTools {
     }
 
 
-    // ---------- The three tools ----------
 
     private function searchDonations($arguments) {
 
@@ -137,7 +132,6 @@ class FoodTools {
             $categoryId = $this->categoryIdByName($arguments['category']);
         }
 
-        // Same search that the Find Food page uses
         $rows = $this->donation->searchAvailableDonations($query, $categoryId, $limit, 0);
 
         return [
@@ -241,8 +235,6 @@ class FoodTools {
     }
 
 
-    // One available donation by id (public facts only), or null.
-    // The agent assistant uses it to check that the donations the AI picked really exist.
     public function findAvailableById($id) {
 
         $stmt = $this->conn->prepare(
@@ -274,9 +266,7 @@ class FoodTools {
     }
 
 
-    // ---------- Small helpers ----------
 
-    // Hints that tell the AI app these tools only read data
     private function readOnly() {
 
         return [
@@ -287,8 +277,7 @@ class FoodTools {
         ];
     }
 
-    // Keep only the public facts about a donation
-    // (no email, phone or user id is ever sent)
+
     private function publicDonation($row) {
 
         $secondsLeft = max(0, strtotime($row['expiry_time']) - time());
@@ -307,7 +296,6 @@ class FoodTools {
         ];
     }
 
-    // Turn a category name into its id (capital letters do not matter)
     private function categoryIdByName($name) {
 
         $categories = $this->donation->getCategories();
@@ -327,7 +315,6 @@ class FoodTools {
         );
     }
 
-    // A whole number kept between a minimum and a maximum
     private function whole($value, $min, $max, $label) {
 
         $number = filter_var($value, FILTER_VALIDATE_INT);

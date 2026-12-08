@@ -6,6 +6,7 @@ require_once __DIR__ . '/../includes/helpers.php';
 require_once "../classes/Donation.php";
 require_once "../classes/Csrf.php";
 
+// Only donors can access this page
 if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] !== 'donor') {
     header("Location: login.php");
     exit;
@@ -19,9 +20,11 @@ $donation = new Donation($conn);
 $success = "";
 $error = "";
 
+// Handle donation deletion
 if ($_SERVER["REQUEST_METHOD"] === "POST" &&
     isset($_POST['delete_id'])) {
         
+    // Block fake requests from other websites
     Csrf::requireValid();
 
     $deleteId = filter_var(
@@ -40,6 +43,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" &&
     }
 }
 
+// Get donor's donations
 $donations = $donation->getDonationsByUser($_SESSION['user_id']);
 ?>
 
@@ -84,6 +88,7 @@ $donations = $donation->getDonationsByUser($_SESSION['user_id']);
         }
     </style>
 
+    <!-- Second Serve design system -->
     <meta name="theme-color" content="#0f7a52">
     <link rel="icon" href="../assets/images/logo.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../assets/css/style.css">

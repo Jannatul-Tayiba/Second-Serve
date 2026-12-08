@@ -9,7 +9,6 @@ class DonationRequest {
         $this->conn = $db;
     }
 
-    // Create a new food request
     public function createRequest(
         $donationId,
         $recipientId,
@@ -17,7 +16,6 @@ class DonationRequest {
         $message
     ) {
 
-        // Validate input values
         if (
             !filter_var($donationId, FILTER_VALIDATE_INT) ||
             !filter_var($recipientId, FILTER_VALIDATE_INT) ||
@@ -33,10 +31,8 @@ class DonationRequest {
 
         try {
 
-            // Start database transaction
             $this->conn->beginTransaction();
 
-            // Check whether the food is available
             $query = "SELECT id, quantity, status, expiry_time
                       FROM donations
                       WHERE id = :donation_id
@@ -64,14 +60,12 @@ class DonationRequest {
                 );
             }
 
-            // Check requested quantity
             if ($quantity > $donation['quantity']) {
                 throw new Exception(
                     "Requested quantity exceeds available quantity."
                 );
             }
 
-            // Prevent duplicate pending requests
             $checkQuery = "SELECT id
                            FROM " . $this->table . "
                            WHERE donation_id = :donation_id
@@ -91,7 +85,6 @@ class DonationRequest {
                 );
             }
 
-            // Insert the new request
             $insertQuery = "INSERT INTO " . $this->table . "
                             (donation_id, recipient_id,
                              requested_quantity, message)
@@ -108,14 +101,12 @@ class DonationRequest {
                 ':message' => $message
             ]);
 
-            // Save transaction
             $this->conn->commit();
 
             return true;
 
         } catch (Exception $e) {
 
-            // Cancel transaction if something goes wrong
             if ($this->conn->inTransaction()) {
                 $this->conn->rollBack();
             }
@@ -124,7 +115,6 @@ class DonationRequest {
         }
     }
 
-    // Check pending request
     public function hasPendingRequest($donationId, $recipientId) {
 
         $query = "SELECT id FROM " . $this->table . "
@@ -142,7 +132,6 @@ class DonationRequest {
         return $stmt->fetch(PDO::FETCH_ASSOC) !== false;
     }
 
-    // Get all requests made by one recipient (newest first)
     public function getRequestsByRecipient($recipientId) {
 
         $query = "SELECT donation_requests.id,
@@ -177,7 +166,6 @@ class DonationRequest {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    // Cancel a request (only the owner can cancel, only while pending)
     public function cancelRequest($requestId, $recipientId) {
 
         $query = "UPDATE " . $this->table . "
@@ -193,7 +181,6 @@ class DonationRequest {
             ':recipient_id' => $recipientId
         ]);
 
-        // true only if exactly one row was really changed
         return $stmt->rowCount() > 0;
     }
 }
