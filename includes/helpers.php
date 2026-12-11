@@ -1,6 +1,8 @@
 <?php
 
+// Small helpers used by many pages: inline icons and food pictures
 
+// An inline SVG icon. It takes the colour of the text around it.
 function icon($name, $size = 24, $class = '') {
 
     $paths = [
@@ -41,7 +43,7 @@ function icon($name, $size = 24, $class = '') {
            'stroke-linejoin="round" aria-hidden="true">' . $paths[$name] . '</svg>';
 }
 
-
+// The icon and the colour class of a food category
 function categoryLook($categoryName) {
 
     $name = mb_strtolower($categoryName);
@@ -69,7 +71,9 @@ function categoryLook($categoryName) {
     return ['grid', 'cat-other'];
 }
 
-
+// The picture on top of a food card:
+// the real photo, or a coloured tile with the category icon.
+// Use it only in files inside the pages folder.
 function foodVisual($image, $foodName, $categoryName, $height = 190) {
 
     if (!empty($image)) {
@@ -83,4 +87,146 @@ function foodVisual($image, $foodName, $categoryName, $height = 190) {
     return '<div class="food-photo food-tile ' . $class . '" style="height:' . (int) $height .
            'px" role="img" aria-label="' . htmlspecialchars($categoryName) . '">' .
            icon($iconName, 54) . '<span>' . htmlspecialchars($categoryName) . '</span></div>';
+}
+
+
+// The short name of a category (it is also the file name of its photo)
+function categorySlug($categoryName) {
+
+    $name = mb_strtolower($categoryName);
+
+    if (strpos($name, 'cooked') !== false)    { return 'cooked'; }
+    if (strpos($name, 'bakery') !== false)    { return 'bakery'; }
+    if (strpos($name, 'fruit') !== false)     { return 'fruits'; }
+    if (strpos($name, 'vegetable') !== false) { return 'vegetables'; }
+    if (strpos($name, 'packaged') !== false)  { return 'packaged'; }
+
+    return 'other';
+}
+
+// The link of a category photo (assets/images/categories/cooked.jpg and so on),
+// or "" if the file is not there. $prefix is "" in the main folder and "../" in pages.
+function categoryPhoto($categoryName, $prefix = '') {
+
+    $slug = categorySlug($categoryName);
+
+    foreach (['jpg', 'jpeg', 'png', 'webp'] as $extension) {
+
+        $file = __DIR__ . '/../assets/images/categories/' . $slug . '.' . $extension;
+
+        if (is_file($file)) {
+            return $prefix . 'assets/images/categories/' . $slug . '.' . $extension . '?v=' . filemtime($file);
+        }
+    }
+
+    return '';
+}
+
+
+// The navigation bar of the pages inside the app.
+// It knows the role of the person. $active is the key of the page you are on.
+// The page needs a database connection in $conn or $db to show the unread number.
+function appNav($active = '') {
+
+    $role = $_SESSION['user_role'] ?? '';
+
+    $links = [];
+
+    if ($role === 'donor') {
+
+        $links = [
+            ['dashboard.php',       'Dashboard',     'dashboard'],
+            ['my-donations.php',    'My Donations',  'donations'],
+            ['manage-requests.php', 'Requests',      'requests'],
+            ['assistant.php',       'AI Assistant',  'assistant'],
+            ['notifications.php',   'Notifications', 'notifications'],
+            ['profile.php',         'My Profile',    'profile']
+        ];
+
+    } elseif ($role === 'recipient') {
+
+        $links = [
+            ['find-food.php',     'Find Food',     'find'],
+            ['my-requests.php',   'My Requests',   'myrequests'],
+            ['assistant.php',     'AI Assistant',  'assistant'],
+            ['notifications.php', 'Notifications', 'notifications'],
+            ['profile.php',       'My Profile',    'profile']
+        ];
+
+    } elseif ($role === 'admin') {
+
+        $links = [
+            ['admin-dashboard.php', 'Dashboard',  'dashboard'],
+            ['profile.php',         'My Profile', 'profile']
+        ];
+    }
+
+    // How many notifications are not read yet
+    $unread = 0;
+    $pdo = $GLOBALS['conn'] ?? ($GLOBALS['db'] ?? null);
+
+    if ($pdo instanceof PDO && isset($_SESSION['user_id']) && $role !== 'admin') {
+
+        try {
+
+            $stmt = $pdo->prepare(
+                "SELECT COUNT(*) FROM notifications WHERE user_id = :id AND is_read = 0"
+            );
+
+            $stmt->execute([':id' => $_SESSION['user_id']]);
+
+            $unread = (int) $stmt->fetchColumn();
+
+        } catch (PDOException $e) {
+
+            $unread = 0;
+        }
+    }
+
+    $html = '<nav class="navbar navbar-dark"><div class="container">' .
+            '<a class="navbar-brand" href="../index.php">Second Serve</a>' .
+            '<div class="ms-auto d-flex flex-wrap gap-2">';
+
+    foreach ($links as $link) {
+
+        $class = 'btn btn-outline-light btn-sm' . ($active === $link[2] ? ' active' : '');
+
+        $html .= '<a class="' . $class . '" href="' . $link[0] . '">' . htmlspecialchars($link[1]);
+
+        if ($link[2] === 'notifications' && $unread > 0) {
+            $html .= ' <span class="badge bg-danger">' . $unread . '</span>';
+        }
+
+        $html .= '</a>';
+    }
+
+    $html .= '<a class="btn btn-light btn-sm" href="../logout.php">Logout</a>' .
+             '</div></div></nav>';
+
+    return $html;
+}
+
+// A big banner with a photo (assets/images/banners/NAME.jpg) and a dark green layer on top.
+// $actionHtml is an optional button on the right. Use it only in files inside the pages folder.
+function photoBand($title, $text = '', $image = '', $actionHtml = '') {
+
+    $style = '';
+
+    if ($image !== '') {
+
+        $file = __DIR__ . '/../assets/images/banners/' . $image . '.jpg';
+
+        if (is_file($file)) {
+
+            $style = ' style="background-image: linear-gradient(105deg, rgba(8,42,30,0.93) 0%, ' .
+                     'rgba(10,50,36,0.8) 45%, rgba(12,58,42,0.5) 100%), ' .
+                     "url('../assets/images/banners/" . $image . ".jpg?v=" . filemtime($file) . "')" . '"';
+        }
+    }
+
+    return '<header class="photo-band"' . $style . '><div class="container">' .
+           '<div class="d-flex flex-wrap align-items-center justify-content-between gap-3"><div>' .
+           '<h1 class="band-title">' . htmlspecialchars($title) . '</h1>' .
+           ($text !== '' ? '<p class="band-text mb-0">' . htmlspecialchars($text) . '</p>' : '') .
+           '</div>' . $actionHtml . '</div></div></header>';
 }
