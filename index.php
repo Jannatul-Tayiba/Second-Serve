@@ -16,21 +16,48 @@ if ($userRole === "recipient") {
     $dashboardLink = "pages/admin-dashboard.php";
 }
 
-// Put a real photo named hero.jpg in assets/images and it replaces the drawing
-$heroPhoto = is_file(__DIR__ . '/assets/images/hero.jpg');
+// A real photo for the top of the page: save it as hero-bg.jpg (or .jpeg, .png, .webp)
+// in assets/images. It is shown under a dark green layer, so the text stays easy to read.
+$heroStyle = "";
+
+foreach (["jpg", "jpeg", "png", "webp"] as $extension) {
+
+    $file = __DIR__ . "/assets/images/hero-bg." . $extension;
+
+    if (is_file($file)) {
+
+        $link = "assets/images/hero-bg." . $extension . "?v=" . filemtime($file);
+
+        $heroStyle = "background-image: linear-gradient(rgba(10,45,33,0.86), rgba(12,50,38,0.94)), url('" .
+                     htmlspecialchars($link) . "');";
+        break;
+    }
+}
 
 // The feature cards: icon, colour, title, text
 $features = [
     ['shield',  '',      'Freshness Guard',        'Every food category has a maximum safe time. The server refuses a post that lasts longer, so unsafe food is never shared.'],
     ['clock',   'coral', 'Live expiry countdown',  'Every card counts down to expiry in real time. Expired food disappears by itself, with no page reload.'],
     ['zap',     'amber', 'Smart Rescue Priority',  'The food closest to expiry is shown first and marked Urgent, so it gets rescued before it is wasted.'],
-    ['search',  'blue',  'Search and filters',     'Search by food, category or place. Results come 10 per page, with the filters kept when you change page.'],
+    ['search',  'blue',  'Search and filters',     'Search by food, category or place, filter by time left and sort the list. Results come 10 per page.'],
     ['camera',  '',      'Food photos',            'Donors add a photo. Files are checked by their real content, type and size, then saved with a safe name.'],
     ['bell',    'amber', 'Notifications',          'Get a message for new requests, approvals, rejections and pickups, plus a reminder before the pickup time.'],
     ['star',    'coral', 'Ratings and feedback',   'After a completed pickup, donors and recipients can rate the experience and leave a comment.'],
     ['chart',   'blue',  'Admin dashboard',        'Admins see live statistics, review feedback and remove fake or unsafe posts.'],
     ['lock',    '',      'Secure by design',       'Hashed passwords, prepared SQL statements, CSRF tokens, database transactions and friendly error pages.']
 ];
+
+// The food categories: name, icon, colour class, safe time
+$showcase = [
+    ['Cooked Food',    'bowl',    'cat-cooked',   'Safe to share for 4 hours'],
+    ['Bakery Items',   'bread',   'cat-bakery',   'Safe to share for 24 hours'],
+    ['Fruits',         'apple',   'cat-fruit',    'Safe to share for 2 days'],
+    ['Vegetables',     'carrot',  'cat-veg',      'Safe to share for 2 days'],
+    ['Packaged Food',  'package', 'cat-packaged', 'Safe to share for 7 days'],
+    ['Other',          'grid',    'cat-other',    'Safe to share for 24 hours']
+];
+
+$tileLink = $isLoggedIn ? $dashboardLink : "pages/signup.php";
 
 ?>
 <!DOCTYPE html>
@@ -55,7 +82,7 @@ $features = [
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
 
-    <meta name="theme-color" content="#0f7a52">
+    <meta name="theme-color" content="#0f3d2e">
     <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml">
     <link rel="stylesheet" href="assets/css/style.css">
 
@@ -63,154 +90,200 @@ $features = [
 
 <body>
 
-<!-- ============ Navigation ============ -->
-<nav class="navbar navbar-expand-lg">
+<!-- ============ Top of the page: dark green hero ============ -->
+<header class="hero-dark" <?= $heroStyle !== "" ? 'style="' . $heroStyle . '"' : '' ?>>
 
-    <div class="container">
+    <nav class="navbar navbar-expand-lg nav-on-dark">
 
-        <a class="navbar-brand" href="index.php">Second Serve</a>
+        <div class="container">
 
-        <button class="navbar-toggler"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#mainMenu"
-                aria-controls="mainMenu"
-                aria-expanded="false"
-                aria-label="Open the menu">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+            <a class="navbar-brand" href="index.php">Second Serve</a>
 
-        <div class="collapse navbar-collapse" id="mainMenu">
+            <button class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#mainMenu"
+                    aria-controls="mainMenu"
+                    aria-expanded="false"
+                    aria-label="Open the menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
 
-            <ul class="navbar-nav mx-lg-auto mb-2 mb-lg-0">
+            <div class="collapse navbar-collapse" id="mainMenu">
 
-                <li class="nav-item"><a class="nav-link" href="#how-it-works">How it works</a></li>
-                <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
-                <li class="nav-item"><a class="nav-link" href="#assistant">AI Assistant</a></li>
-                <li class="nav-item"><a class="nav-link" href="#faq">FAQ</a></li>
+                <ul class="navbar-nav mx-lg-auto mb-2 mb-lg-0">
 
-            </ul>
+                    <li class="nav-item"><a class="nav-link" href="#how-it-works">How it works</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#categories">Food</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#assistant">AI Assistant</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#faq">FAQ</a></li>
 
-            <div class="d-flex flex-wrap gap-2">
+                </ul>
 
-                <?php if ($isLoggedIn): ?>
+                <div class="d-flex flex-wrap gap-2">
 
-                    <a class="btn btn-success btn-sm" href="<?= $dashboardLink ?>">Dashboard</a>
+                    <?php if ($isLoggedIn): ?>
 
-                    <?php if ($userRole === "donor" || $userRole === "recipient"): ?>
-                        <a class="btn btn-outline-success btn-sm" href="pages/assistant.php">AI Assistant</a>
+                        <a class="btn btn-lime rounded-pill btn-sm px-3" href="<?= $dashboardLink ?>">Dashboard</a>
+
+                        <?php if ($userRole === "donor" || $userRole === "recipient"): ?>
+                            <a class="btn btn-ghost rounded-pill btn-sm px-3" href="pages/assistant.php">AI Assistant</a>
+                        <?php endif; ?>
+
+                        <a class="btn btn-ghost rounded-pill btn-sm px-3" href="logout.php">Logout</a>
+
+                    <?php else: ?>
+
+                        <a class="btn btn-ghost rounded-pill btn-sm px-3" href="pages/login.php">Login</a>
+                        <a class="btn btn-lime rounded-pill btn-sm px-3" href="pages/signup.php">Get started</a>
+
                     <?php endif; ?>
 
-                    <a class="btn btn-outline-secondary btn-sm" href="logout.php">Logout</a>
-
-                <?php else: ?>
-
-                    <a class="btn btn-outline-success btn-sm" href="pages/login.php">Login</a>
-                    <a class="btn btn-success btn-sm" href="pages/signup.php">Get started</a>
-
-                <?php endif; ?>
+                </div>
 
             </div>
 
         </div>
 
-    </div>
+    </nav>
 
-</nav>
-
-
-<!-- ============ Hero ============ -->
-<header class="hero-wrap">
 
     <div class="container">
 
-        <div class="row align-items-center g-5">
+        <div class="hero-inner">
 
-            <div class="col-lg-6">
+            <span class="pill-eyebrow"><?= icon('heart', 16) ?> Community food rescue</span>
 
-                <span class="eyebrow"><?= icon('heart', 16) ?> Community food rescue</span>
+            <h1 class="hero-h1">
+                Good food deserves a
+                <span class="accent">second serve.</span>
+            </h1>
 
-                <h1 class="hero-title">
-                    Good food deserves a
-                    <span class="text-gradient">second serve.</span>
-                </h1>
+            <p class="hero-sub">
+                Second Serve connects people who have surplus food with neighbours who need a meal.
+                Live expiry countdowns, an agentic AI assistant and a food safety rule keep every meal fresh.
+            </p>
 
-                <p class="hero-lead">
-                    Second Serve connects people who have surplus food with neighbours who need a meal.
-                    Live expiry countdowns, an agentic AI assistant and a food safety rule
-                    make sure nothing good goes to waste.
-                </p>
+            <div class="hero-cta">
 
-                <div class="hero-actions">
+                <?php if ($isLoggedIn): ?>
 
-                    <?php if ($isLoggedIn): ?>
+                    <a href="<?= $dashboardLink ?>" class="btn btn-lime btn-lg rounded-pill px-4">
+                        Go to my dashboard
+                    </a>
 
-                        <a href="<?= $dashboardLink ?>" class="btn btn-success btn-lg">
-                            Go to my dashboard <?= icon('arrow', 18) ?>
-                        </a>
+                <?php else: ?>
 
-                    <?php else: ?>
+                    <a href="pages/signup.php" class="btn btn-lime btn-lg rounded-pill px-4">Get started free</a>
+                    <a href="#how-it-works" class="btn btn-white btn-lg rounded-pill px-4">See how it works</a>
 
-                        <a href="pages/signup.php" class="btn btn-success btn-lg">
-                            Join as donor or recipient <?= icon('arrow', 18) ?>
-                        </a>
+                <?php endif; ?>
 
-                        <a href="pages/login.php" class="btn btn-outline-success btn-lg">Login</a>
+            </div>
 
-                    <?php endif; ?>
+            <ul class="hero-trust">
+                <li><?= icon('check', 18) ?> Free to use</li>
+                <li><?= icon('check', 18) ?> Food safety built in</li>
+                <li><?= icon('check', 18) ?> You confirm every request</li>
+            </ul>
 
+        </div>
+
+    </div>
+
+
+    <!-- A sample of the donor dashboard (sample data) -->
+    <div class="container">
+
+        <div class="preview">
+
+            <span class="preview-note">Sample data</span>
+
+            <div class="pv-side">
+
+                <div class="pv-brand">
+                    <img src="assets/images/logo.svg" alt="">
+                    Second Serve
                 </div>
 
-                <ul class="hero-points">
-                    <li><?= icon('check', 18) ?> Free to use</li>
-                    <li><?= icon('check', 18) ?> Food safety built in</li>
-                    <li><?= icon('check', 18) ?> You confirm every request</li>
+                <ul class="pv-menu">
+                    <li class="on"><?= icon('grid', 16) ?> Dashboard</li>
+                    <li><?= icon('list', 16) ?> My donations</li>
+                    <li><?= icon('inbox', 16) ?> Requests</li>
+                    <li><?= icon('sparkle', 16) ?> AI Assistant</li>
+                    <li><?= icon('bell', 16) ?> Notifications</li>
                 </ul>
 
             </div>
 
-            <div class="col-lg-6">
+            <div class="pv-main">
 
-                <div class="hero-visual">
+                <div class="pv-head">
+                    <strong>Donor dashboard</strong>
+                    <span class="pv-add">+ Add donation</span>
+                </div>
 
-                    <?php if ($heroPhoto): ?>
-                        <img class="hero-photo" src="assets/images/hero.jpg" alt="Neighbours sharing food">
-                    <?php else: ?>
-                        <img src="assets/images/hero.svg" alt="A basket full of fresh food">
-                    <?php endif; ?>
+                <div class="pv-stats">
+                    <div class="pv-stat"><b>12</b><span>Donations posted</span></div>
+                    <div class="pv-stat"><b>8</b><span>Available now</span></div>
+                    <div class="pv-stat"><b>3</b><span>Pending requests</span></div>
+                </div>
 
-                    <div class="float-card float-a">
-                        <div class="d-flex align-items-center gap-3">
-                            <span class="tile-icon cat-cooked"><?= icon('bowl', 22) ?></span>
-                            <div>
-                                <strong>Chicken Biryani</strong>
-                                8 portions | Zindabazar
-                            </div>
-                        </div>
-                        <div class="small mt-2 text-danger fw-semibold">Expires in 2h 10m</div>
-                        <div class="expiry-bar"><span></span></div>
+                <table class="pv-table">
+                    <thead>
+                        <tr>
+                            <th>Food</th>
+                            <th>Category</th>
+                            <th>Portions</th>
+                            <th>Time left</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Chicken Biryani</strong></td>
+                            <td>Cooked</td>
+                            <td>8</td>
+                            <td><span class="mini-pill red">2h 10m</span></td>
+                            <td>Available</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Fresh Bread</strong></td>
+                            <td>Bakery</td>
+                            <td>15</td>
+                            <td><span class="mini-pill amber">5h 40m</span></td>
+                            <td>Available</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Bananas</strong></td>
+                            <td>Fruits</td>
+                            <td>20</td>
+                            <td><span class="mini-pill">19h</span></td>
+                            <td>2 pending</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+
+            <div class="pv-rail">
+
+                <h6>Rescue first</h6>
+
+                <div class="pv-urgent">
+
+                    <div class="food-tile cat-cooked">
+                        <?= icon('bowl', 34) ?>
                     </div>
 
-                    <div class="float-card float-b">
-                        <div class="d-flex align-items-center gap-2">
-                            <span class="text-success"><?= icon('check', 22) ?></span>
-                            <div>
-                                <strong>Request approved</strong>
-                                Pick up before 6:30 PM
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="float-card float-c">
-                        <div class="d-flex align-items-center gap-2">
-                            <span style="color:#a86a00"><?= icon('sparkle', 20) ?></span>
-                            <strong>Rescue this first</strong>
-                        </div>
+                    <div class="p-3">
+                        <strong class="d-block">Chicken Biryani</strong>
+                        <span class="text-muted">Zindabazar | 8 portions</span>
+                        <div class="mt-2"><span class="mini-pill red">Urgent</span></div>
                     </div>
 
                 </div>
-
-                <p class="text-center small text-muted mt-3 mb-0">Illustration with sample data</p>
 
             </div>
 
@@ -222,7 +295,7 @@ $features = [
 
 
 <!-- ============ How it works ============ -->
-<section class="section" id="how-it-works">
+<section class="section section-cream" id="how-it-works">
 
     <div class="container">
 
@@ -271,8 +344,53 @@ $features = [
 </section>
 
 
+<!-- ============ Food categories ============ -->
+<section class="section section-white" id="categories">
+
+    <div class="container">
+
+        <div class="section-head">
+            <span class="kicker">What you can share</span>
+            <h2>Every kind of surplus food, with its own safe time</h2>
+            <p>Each category has a maximum safe sharing time that the server checks for you.</p>
+        </div>
+
+        <div class="row g-4">
+
+            <?php foreach ($showcase as $tile): ?>
+
+                <?php $photo = categoryPhoto($tile[0], ''); ?>
+
+                <div class="col-sm-6 col-lg-4">
+
+                    <a class="cat-tile" href="<?= $tileLink ?>">
+
+                        <?php if ($photo !== ''): ?>
+                            <img src="<?= htmlspecialchars($photo) ?>" alt="<?= htmlspecialchars($tile[0]) ?>">
+                        <?php else: ?>
+                            <div class="cat-art <?= $tile[2] ?>"><?= icon($tile[1], 84) ?></div>
+                        <?php endif; ?>
+
+                        <div class="cat-label">
+                            <strong><?= htmlspecialchars($tile[0]) ?></strong>
+                            <span><?= htmlspecialchars($tile[3]) ?></span>
+                        </div>
+
+                    </a>
+
+                </div>
+
+            <?php endforeach; ?>
+
+        </div>
+
+    </div>
+
+</section>
+
+
 <!-- ============ Features ============ -->
-<section class="section section-alt" id="features">
+<section class="section section-cream" id="features">
 
     <div class="container">
 
@@ -304,7 +422,7 @@ $features = [
 
 
 <!-- ============ Agentic AI assistant and MCP ============ -->
-<section class="section" id="assistant">
+<section class="section section-white" id="assistant">
 
     <div class="container">
 
@@ -328,18 +446,18 @@ $features = [
                         <li><?= icon('check', 20) ?> Uses read-only tools: search, urgent food, quantity check</li>
                         <li><?= icon('check', 20) ?> Cannot approve, reserve or delete anything</li>
                         <li><?= icon('check', 20) ?> A rule-based version answers if the AI is offline</li>
-                        <li><?= icon('plug', 20) ?> Speaks MCP, so other AI apps can use the same tools</li>
+                        <li><?= icon('plug', 20) ?> Uses MCP, so other AI apps can use the same tools</li>
                     </ul>
 
                     <div class="d-flex flex-wrap gap-2 mt-4">
 
                         <?php if ($userRole === "donor" || $userRole === "recipient"): ?>
-                            <a href="pages/assistant.php" class="btn btn-white">Open the assistant</a>
+                            <a href="pages/assistant.php" class="btn btn-lime rounded-pill px-4">Open the assistant</a>
                         <?php else: ?>
-                            <a href="pages/signup.php" class="btn btn-white">Try it free</a>
+                            <a href="pages/signup.php" class="btn btn-lime rounded-pill px-4">Try it free</a>
                         <?php endif; ?>
 
-                        <a href="pages/mcp-demo.php" class="btn btn-ghost">See the MCP demo</a>
+                        <a href="pages/mcp-demo.php" class="btn btn-ghost rounded-pill px-4">See the MCP demo</a>
 
                     </div>
 
@@ -386,7 +504,7 @@ $features = [
 
 
 <!-- ============ For donors and recipients ============ -->
-<section class="section section-alt">
+<section class="section section-cream">
 
     <div class="container">
 
@@ -408,7 +526,7 @@ $features = [
                         <li><?= icon('check', 20) ?> See which donation needs attention first</li>
                         <li><?= icon('check', 20) ?> Get a message for every new request</li>
                     </ul>
-                    <a href="pages/signup.php" class="btn btn-success">Start donating</a>
+                    <a href="pages/signup.php" class="btn btn-success rounded-pill px-4">Start donating</a>
                 </div>
             </div>
 
@@ -423,7 +541,7 @@ $features = [
                         <li><?= icon('check', 20) ?> Ask the AI assistant what to pick</li>
                         <li><?= icon('check', 20) ?> Track every request and get pickup reminders</li>
                     </ul>
-                    <a href="pages/signup.php" class="btn btn-success">Find food</a>
+                    <a href="pages/signup.php" class="btn btn-success rounded-pill px-4">Find food</a>
                 </div>
             </div>
 
@@ -446,7 +564,7 @@ $features = [
 
 
 <!-- ============ Built with ============ -->
-<section class="section">
+<section class="section section-white">
 
     <div class="container">
 
@@ -462,7 +580,7 @@ $features = [
             <span class="tech-pill"><?= icon('zap', 18) ?> JavaScript Fetch API</span>
             <span class="tech-pill"><?= icon('grid', 18) ?> Bootstrap 5</span>
             <span class="tech-pill"><?= icon('sparkle', 18) ?> OpenRouter AI agent</span>
-            <span class="tech-pill"><?= icon('plug', 18) ?> MCP server</span>
+            <span class="tech-pill"><?= icon('plug', 18) ?> MCP server and client</span>
             <span class="tech-pill"><?= icon('lock', 18) ?> CSRF and prepared statements</span>
         </div>
 
@@ -472,7 +590,7 @@ $features = [
 
 
 <!-- ============ FAQ ============ -->
-<section class="section section-alt" id="faq">
+<section class="section section-cream" id="faq">
 
     <div class="container" style="max-width: 820px;">
 
@@ -549,8 +667,8 @@ $features = [
                 <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#faqList">
                     <div class="accordion-body">
                         The Model Context Protocol is a standard that lets AI apps use the tools of another app.
-                        Second Serve has an MCP server with three read-only tools, so any MCP-ready AI app can
-                        search food, find urgent donations and check quantities. You can try it on the
+                        Second Serve has an MCP server with three read-only tools, and the assistant uses them through
+                        MCP. Other MCP-ready AI apps can use the same tools. You can try it on the
                         <a href="pages/mcp-demo.php">MCP demo page</a>.
                     </div>
                 </div>
@@ -564,7 +682,7 @@ $features = [
 
 
 <!-- ============ Final call to action ============ -->
-<section class="section" style="padding-bottom: 0;">
+<section class="section section-white" style="padding-bottom: 0;">
 
     <div class="container">
 
@@ -575,10 +693,10 @@ $features = [
             <p>Join the community today. Whether you have food to share or need a meal, it takes a minute to start.</p>
 
             <?php if ($isLoggedIn): ?>
-                <a href="<?= $dashboardLink ?>" class="btn btn-white btn-lg">Go to my dashboard</a>
+                <a href="<?= $dashboardLink ?>" class="btn btn-lime btn-lg rounded-pill px-4">Go to my dashboard</a>
             <?php else: ?>
-                <a href="pages/signup.php" class="btn btn-white btn-lg">Create a free account</a>
-                <a href="pages/login.php" class="btn btn-ghost btn-lg ms-2">Login</a>
+                <a href="pages/signup.php" class="btn btn-lime btn-lg rounded-pill px-4">Create a free account</a>
+                <a href="pages/login.php" class="btn btn-ghost btn-lg rounded-pill px-4 ms-2">Login</a>
             <?php endif; ?>
 
         </div>
@@ -589,7 +707,7 @@ $features = [
 
 
 <!-- ============ Footer ============ -->
-<footer class="site-footer">
+<footer class="site-footer" style="margin-top: 0;">
 
     <div class="container">
 
@@ -632,7 +750,7 @@ $features = [
 
         <div class="footer-bottom d-flex flex-wrap justify-content-between gap-2">
             <span>&copy; <?= date("Y") ?> Second Serve. Designed and built by Jannatul Ferdous Tayiba.</span>
-            <span>PHP | MySQL | JavaScript | AI</span>
+            <span>Some pictures on this site are AI-generated illustrations.</span>
         </div>
 
     </div>
