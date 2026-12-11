@@ -2,46 +2,60 @@
 
 This file records how I used AI tools in this project. For each big feature I write the prompt, what the AI gave me, and what I changed and why.
 
-## 1. Project analysis
-- **Prompt:** I uploaded my proposal, technical document and source code to Claude and asked it to check which features are done, incomplete or pending.
-- **AI gave:** A list of completed and missing features, and differences between the document and the code.
-- **What I changed and why:** I decided to keep Bootstrap because my teacher requires Bootstrap or Tailwind and my code already uses it. I also decided to rename the project from SharePlate to Second Serve.
+# AI Log
 
-## 2. Database schema fix
-- **Prompt:** Asked Claude to compare my exported database with the technical document.
-- **AI gave:** SQL to add `max_safe_hours` to `categories`, the `cancelled` status, and the `feedback` table.
-- **What I changed and why:** I copied the database to `second_serve`. I removed user, donation and request data from `schema.sql` so no email or password hash goes on GitHub. I removed the old AUTO_INCREMENT numbers so a fresh import starts from 1. I added `CREATE DATABASE` so setup works with one import.
+This file records how I used AI tools during the development of Second Serve. It includes the prompts, AI-generated assistance, and the changes I made.
+
+## 1. Project Analysis
+
+- **Prompt:** I uploaded my project proposal, technical documentation, and source code to Claude and asked it to identify completed, incomplete, and pending features.
+- **AI Gave:** A list of completed and missing features and differences between the documentation and source code.
+- **What I Changed and Why:** I decided to keep Bootstrap because my existing code already uses it and it meets the project requirements. I also renamed the project from SharePlate to Second Serve.
+
+## 2. Database Schema Fix
+
+- **Prompt:** Asked Claude to compare my exported database with the technical documentation.
+- **AI Gave:** SQL changes to add `max_safe_hours` to the `categories` table, the `cancelled` status, and the `feedback` table.
+- **What I Changed and Why:** I prepared a clean database schema named `second_serve`. I removed existing user, donation, and request records so personal data would not be uploaded to GitHub. I also added the database creation statement so the schema can be imported easily.
 
 ## 3. Renaming SharePlate to Second Serve
-- **Prompt:** Asked how to change the project name everywhere.
-- **AI gave:** Steps to use VS Code Replace in Files.
-- **What I changed and why:** I turned on Match Case so `shareplate_db` was not changed by mistake, then checked the pages in my browser.
 
-## 4. Profile page (edit info and change password)
-- **Prompt:** Asked Claude to build the profile page for donors and recipients, with form checks and safe password change.
-- **AI gave:** `findById`, `updateProfile` and `updatePassword` in `User.php`, the full `profile.php`, and profile links on the dashboard and find-food page.
-- **What I changed and why:** [Write what you tested or changed, for example: I tested a wrong current password and a short new password. I checked in phpMyAdmin that the new password is saved as a hash.]
+- **Prompt:** Asked Claude how to change the project name throughout the project.
+- **AI Gave:** Steps to use VS Code Replace in Files.
+- **What I Changed and Why:** I used Match Case to avoid accidentally changing database names such as `shareplate_db`. I then checked the updated project in the browser.
 
-## 5. My Requests page and cancel request
-- **Prompt:** Asked Claude to build the My Requests page so a recipient can see request status and cancel a pending request without reloading.
-- **AI gave:** Two new functions in `DonationRequest.php`, the new `api/cancel-request.php`, the full `my-requests.php`, and a link on the find-food page.
-- **What I changed and why:** [Write what you tested, for example: I tried cancelling an approved request to check it is refused, and checked the status in phpMyAdmin.]
-  
-## 6. Search, category filter and pagination on Find Food
-- **Prompt:** Asked Claude to add search by name, category and location, a category filter, and pagination with 10 items per page on the Find Food page.
-- **AI gave:** Four new functions in `Donation.php` (`getCategories`, `buildAvailableFilter`, `countAvailableDonations`, `searchAvailableDonations`) and a new `find-food.php`.
+## 4. Profile Page (Edit Information and Change Password)
+
+- **Prompt:** Asked Claude to create a profile page for donors and recipients with form validation and secure password changing.
+- **AI Gave:** The `findById`, `updateProfile`, and `updatePassword` functions in `User.php`, the `profile.php` page, and profile links on relevant pages.
+- **What I Changed and Why:** I reviewed the generated code and used the profile functionality within the existing project structure.
+
+## 5. My Requests Page and Cancel Request
+
+- **Prompt:** Asked Claude to create a My Requests page where recipients can view request statuses and cancel pending requests without reloading the page.
+- **AI Gave:** Functions in `DonationRequest.php`, the `api/cancel-request.php` endpoint, the `my-requests.php` page, and a link from the Find Food page.
+- **What I Changed and Why:** I used the generated functionality to manage recipient requests and added the cancellation feature for pending requests.
+
+## 6. Search, Category Filter, and Pagination on Find Food
+
+- **Prompt:** Asked Claude to add search by food name and location, category filtering, and pagination with 10 items per page.
+- **AI Gave:** The `getCategories`, `buildAvailableFilter`, `countAvailableDonations`, and `searchAvailableDonations` functions in `Donation.php`, along with changes to `find-food.php`.
+- **What I Changed and Why:** I used these functions to organize the available food listings and support combined search and category filtering with pagination.
+
+## 7. Freshness Guard (Safe Time Rule and Live Countdown)
+
+- **Prompt:** Asked Claude to implement the Freshness Guard from my proposal: prevent expiry times beyond the category's safe limit and show a live countdown on food cards.
+- **AI Gave:** The `checkFreshness()` function in `Donation.php`, validation in the add and edit donation pages, a countdown script on the Find Food page, and timezone changes in `database.php`.
+- **What I Changed and Why:** I made the edit page calculate the safe time from `created_at`, so a donor cannot extend the safe expiry limit by editing a donation. I also configured PHP and MySQL to use Bangladesh time.
+
+## 8. Pickup and Handover (Mark as Picked Up)
+
+- **Prompt:** Asked Claude to allow donors to mark approved requests as picked up and complete donations after the food is collected.
+- **AI Gave:** The `api/complete-request.php` endpoint using a database transaction, along with the button and Fetch script on `manage-requests.php`.
+- **What I Changed and Why:** I used the generated functionality to handle the pickup and completion process while keeping the database updates within a transaction.
+
+## Features Built Without AI
+
+- **Login Page:** I created the Login page myself without using AI assistance.
 
 
-
-## 7. Freshness Guard (safe time rule and live countdown)
-- **Prompt:** Asked Claude to add the Freshness Guard from my proposal: reject an expiry time longer than the category's safe hours, and show a live countdown on food cards.
-- **AI gave:** `checkFreshness()` in `Donation.php`, the check in add and edit donation, a countdown script on the Find Food page, and a timezone fix in `database.php`.
-- **What I changed and why:** The edit page counts the safe time from `created_at` so a donor cannot extend the expiry by editing. I set both PHP and MySQL to Bangladesh time so the hours are calculated correctly. [Write what you tested, for example: I tried Cooked Food with a 6 hour expiry and got the error.]
-
-  ## 8. Pickup and handover (mark as picked up)
-- **Prompt:** Asked Claude to let the donor mark an approved request as picked up, and complete the donation when all food is reserved and collected.
-- **AI gave:** The new `api/complete-request.php` with a database transaction, and the button and Fetch script on `manage-requests.php`.
-- **What I changed and why:** [Write what you tested, for example: I tested a donation with quantity 2 and one with quantity 10 and checked the donation status in phpMyAdmin.]
-  
-## Features built without AI
-- [To be decided and written here before submission.]
