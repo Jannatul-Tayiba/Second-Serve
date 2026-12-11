@@ -3,6 +3,7 @@
 session_start();
 
 require_once "../config/database.php";
+require_once __DIR__ . '/../includes/helpers.php';
 require_once "../classes/Csrf.php";
 
 // Only donors can access this page
@@ -106,13 +107,11 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 <body>
 
+<?= appNav('requests') ?>
+
+<?= photoBand('Manage Requests', 'Approve or reject requests for your food and mark the pickups.', 'donor') ?>
+
 <div class="container page-container">
-
-    <h2 class="page-title">Manage Food Requests</h2>
-
-    <p class="text-muted mb-4">
-        View requests submitted by people for your donated food.
-    </p>
 
     <?php if (count($requests) > 0): ?>
 
@@ -122,7 +121,7 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
                 <div class="col-md-6">
 
-                    <div class="card request-card h-100">
+                    <div class="card request-card h-100 s-<?= htmlspecialchars($request['status'] ?? 'pending') ?>">
 
                         <div class="card-body">
 

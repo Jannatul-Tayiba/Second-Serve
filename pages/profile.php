@@ -2,13 +2,14 @@
 
 session_start();
 
-// Only logged-in users can see this page
+
 if (!isset($_SESSION["user_id"])) {
     header("Location: login.php");
     exit;
 }
 
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../includes/helpers.php';
 require_once __DIR__ . '/../classes/User.php';
 require_once __DIR__ . '/../classes/Csrf.php';
 
@@ -181,42 +182,12 @@ try {
 
 <body class="bg-light">
 
-    <nav class="navbar navbar-expand-lg navbar-dark"
-         style="background:#167d55;">
+    <?= appNav('profile') ?>
 
-        <div class="container">
-
-            <a class="navbar-brand fw-bold"
-               href="../index.php">
-                Second Serve
-            </a>
-
-            <div class="ms-auto">
-
-                <a href="<?= $homeLink ?>"
-                   class="btn btn-outline-light btn-sm me-2">
-                    Back to <?= $homeText ?>
-                </a>
-
-                <a href="../logout.php"
-                   class="btn btn-light btn-sm">
-                    Logout
-                </a>
-
-            </div>
-
-        </div>
-
-    </nav>
+    <?= photoBand('My Profile', 'Update your information or change your password.', 'community') ?>
 
 
     <div class="container py-5">
-
-        <h2 class="mb-1">My Profile</h2>
-
-        <p class="text-secondary">
-            Update your information or change your password.
-        </p>
 
         <?php if ($generalError): ?>
             <div class="alert alert-danger">

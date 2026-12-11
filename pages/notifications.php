@@ -9,6 +9,7 @@ if (!isset($_SESSION["user_id"])) {
 }
 
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../includes/helpers.php';
 require_once __DIR__ . '/../classes/Notification.php';
 
 $database = new Database();
@@ -78,42 +79,12 @@ try {
 
 <body class="bg-light">
 
-    <nav class="navbar navbar-expand-lg navbar-dark"
-         style="background:#167d55;">
+    <?= appNav('notifications') ?>
 
-        <div class="container">
-
-            <a class="navbar-brand fw-bold"
-               href="../index.php">
-                Second Serve
-            </a>
-
-            <div class="ms-auto d-flex gap-2">
-
-                <a href="<?= $homeLink ?>"
-                   class="btn btn-outline-light btn-sm">
-                    Back to <?= $homeText ?>
-                </a>
-
-                <a href="../logout.php"
-                   class="btn btn-light btn-sm">
-                    Logout
-                </a>
-
-            </div>
-
-        </div>
-
-    </nav>
+    <?= photoBand('Notifications', 'Updates about your food requests and donations.', 'warehouse') ?>
 
 
     <div class="container py-5">
-
-        <h2 class="mb-1">Notifications</h2>
-
-        <p class="text-secondary">
-            Updates about your food requests and donations.
-        </p>
 
         <?php if ($error): ?>
             <div class="alert alert-danger">

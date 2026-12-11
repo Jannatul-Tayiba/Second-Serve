@@ -97,22 +97,16 @@ $donations = $donation->getDonationsByUser($_SESSION['user_id']);
 
 <body>
 
+<?= appNav('donations') ?>
+
+<?= photoBand(
+    'My Donations',
+    'Edit, delete and follow the food you have shared.',
+    'kitchen',
+    '<a href="add-donation.php" class="btn btn-lime rounded-pill px-4">+ Add New Donation</a>'
+) ?>
+
 <div class="container page-container">
-
-    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
-
-        <div>
-            <h2 class="page-title">My Donations</h2>
-            <p class="text-muted mb-0">
-                Manage the food donations you have shared.
-            </p>
-        </div>
-
-        <a href="add-donation.php" class="btn btn-success">
-            + Add New Donation
-        </a>
-
-    </div>
 
     <?php if ($success): ?>
         <div class="alert alert-success">
@@ -134,7 +128,7 @@ $donations = $donation->getDonationsByUser($_SESSION['user_id']);
 
                 <div class="col-md-6 col-lg-4">
 
-                    <div class="card donation-card h-100">
+                    <div class="card donation-card h-100 s-<?= htmlspecialchars($item['status'] ?? 'available') ?>">
                         <?= foodVisual($item['image'] ?? '', $item['food_name'], $item['category_name']) ?>
 
                         <div class="card-body">

@@ -2,6 +2,7 @@
 session_start();
 
 require_once "../config/database.php";
+require_once __DIR__ . '/../includes/helpers.php';
 require_once "../classes/Donation.php";
 require_once "../classes/ImageUpload.php";
 require_once "../classes/Csrf.php";
@@ -208,15 +209,13 @@ function formValue($field, $item) {
 
 <body>
 
+<?= appNav('donations') ?>
+
+<?= photoBand('Edit Food Donation', 'Update the information of your donation.', 'kitchen') ?>
+
 <div class="container">
 
     <div class="edit-container">
-
-        <h2 class="mb-2">Edit Food Donation</h2>
-
-        <p class="text-muted mb-4">
-            Update your food donation information.
-        </p>
 
         <?php if ($error): ?>
             <div class="alert alert-danger">

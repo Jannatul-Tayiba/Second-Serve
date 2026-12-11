@@ -69,45 +69,10 @@ if ($role === "donor") {
 
 <body class="bg-light" data-role="<?= htmlspecialchars($role) ?>">
 
-    <nav class="navbar navbar-expand-lg navbar-dark">
-
-        <div class="container">
-
-            <a class="navbar-brand fw-bold"
-               href="../index.php">
-                Second Serve
-            </a>
-
-            <div class="ms-auto d-flex flex-wrap gap-2">
-
-                <a href="<?= $homeLink ?>"
-                   class="btn btn-outline-light btn-sm">
-                    <?= $homeText ?>
-                </a>
-
-                <a href="notifications.php"
-                   class="btn btn-outline-light btn-sm">
-                    Notifications
-                </a>
-
-                <a href="profile.php"
-                   class="btn btn-outline-light btn-sm">
-                    My Profile
-                </a>
-
-                <a href="../logout.php"
-                   class="btn btn-light btn-sm">
-                    Logout
-                </a>
-
-            </div>
-
-        </div>
-
-    </nav>
+    <?= appNav('assistant') ?>
 
 
-    <header class="page-band">
+    <header class="page-band" style="background-image: linear-gradient(105deg, rgba(8,42,30,0.93) 0%, rgba(10,50,36,0.8) 45%, rgba(12,58,42,0.5) 100%), url('../assets/images/banners/assistant.jpg');">
 
         <div class="container">
 

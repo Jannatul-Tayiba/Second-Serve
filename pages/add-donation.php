@@ -2,6 +2,7 @@
 session_start();
 
 require_once "../config/database.php";
+require_once __DIR__ . '/../includes/helpers.php';
 require_once "../classes/Donation.php";
 require_once "../classes/ImageUpload.php";
 require_once "../classes/Csrf.php";
@@ -179,15 +180,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 <body>
 
+<?= appNav('donations') ?>
+
+<?= photoBand('Add Food Donation', 'Share your surplus food and help someone in your community.', 'kitchen') ?>
+
 <div class="container">
 
     <div class="donation-container">
-
-        <h2 class="page-title mb-2">Add Food Donation</h2>
-
-        <p class="text-muted mb-4">
-            Share your surplus food and help someone in your community.
-        </p>
 
         <?php if ($success): ?>
             <div class="alert alert-success">

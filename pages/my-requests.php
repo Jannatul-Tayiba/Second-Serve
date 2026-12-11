@@ -3,6 +3,7 @@
 session_start();
 
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../includes/helpers.php';
 require_once __DIR__ . '/../classes/DonationRequest.php';
 require_once __DIR__ . '/../classes/Csrf.php';
 require_once __DIR__ . '/../classes/Notification.php';
@@ -74,60 +75,12 @@ $badgeClasses = [
 
 <body class="bg-light">
 
-    <nav class="navbar navbar-expand-lg navbar-dark"
-         style="background:#167d55;">
+    <?= appNav('myrequests') ?>
 
-        <div class="container">
-
-            <a class="navbar-brand fw-bold"
-               href="../index.php">
-                Second Serve
-            </a>
-
-            <div class="ms-auto d-flex gap-2">
-
-                <a href="find-food.php"
-                   class="btn btn-outline-light btn-sm">
-                    Find Food
-                </a>
-
-                <a href="assistant.php"
-                   class="btn btn-outline-light btn-sm">
-                    AI Assistant
-                </a>
-
-                <a href="notifications.php"
-                   class="btn btn-outline-light btn-sm">
-                    Notifications
-                    <?php if ($unreadCount > 0): ?>
-                        <span class="badge bg-danger"><?= (int) $unreadCount ?></span>
-                    <?php endif; ?>
-                </a>
-
-                <a href="profile.php"
-                   class="btn btn-outline-light btn-sm">
-                    My Profile
-                </a>
-
-                <a href="../logout.php"
-                   class="btn btn-light btn-sm">
-                    Logout
-                </a>
-
-            </div>
-
-        </div>
-
-    </nav>
+    <?= photoBand('My Requests', 'Track the food you have requested.', 'community') ?>
 
 
     <div class="container py-5">
-
-        <h2 class="mb-1">My Requests</h2>
-
-        <p class="text-secondary">
-            Track the food you have requested.
-        </p>
 
         <?php if ($error): ?>
             <div class="alert alert-danger">
@@ -162,7 +115,7 @@ $badgeClasses = [
 
                     <div class="col-md-6 col-lg-4">
 
-                        <div class="card shadow-sm border-0 h-100">
+                        <div class="card shadow-sm border-0 h-100 req-card s-<?= htmlspecialchars($status) ?>">
 
                             <div class="card-body">
 

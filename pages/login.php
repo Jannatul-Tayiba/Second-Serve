@@ -102,7 +102,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     <div class="auth-shell">
 
-        <aside class="auth-side">
+        <aside class="auth-side" style="background-image: linear-gradient(160deg, rgba(8,42,30,0.82) 0%, rgba(10,50,36,0.9) 100%), url('../assets/images/auth-login.jpg');">
 
             <div>
 
@@ -123,7 +123,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             </div>
 
-            <img class="auth-art" src="../assets/images/hero.svg" alt="">
+            <div class="auth-bottom">
+                <div class="auth-chip"><strong>Live countdown</strong>on every food card</div>
+                <div class="auth-chip"><strong>AI assistant</strong>checks the real food</div>
+                <div class="auth-chip"><strong>Freshness Guard</strong>keeps food safe</div>
+            </div>
 
         </aside>
 

@@ -13,6 +13,7 @@ if (
 }
 
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../includes/helpers.php';
 require_once __DIR__ . '/../classes/Admin.php';
 require_once __DIR__ . '/../classes/Csrf.php';
 
@@ -111,42 +112,12 @@ $statusBadges = [
 
 <body class="bg-light">
 
-    <nav class="navbar navbar-expand-lg navbar-dark"
-         style="background:#167d55;">
+    <?= appNav('dashboard') ?>
 
-        <div class="container">
-
-            <a class="navbar-brand fw-bold"
-               href="admin-dashboard.php">
-                Second Serve Admin
-            </a>
-
-            <div class="ms-auto d-flex gap-2">
-
-                <a href="profile.php"
-                   class="btn btn-outline-light btn-sm">
-                    My Profile
-                </a>
-
-                <a href="../logout.php"
-                   class="btn btn-light btn-sm">
-                    Logout
-                </a>
-
-            </div>
-
-        </div>
-
-    </nav>
+    <?= photoBand('Admin Dashboard', 'Watch the activity of Second Serve, read the feedback and remove bad posts.', 'admin') ?>
 
 
     <div class="container py-4">
-
-        <h2 class="mb-1">Admin Dashboard</h2>
-
-        <p class="text-secondary">
-            Watch the activity of Second Serve and remove bad posts.
-        </p>
 
         <?php if ($error): ?>
             <div class="alert alert-danger">
@@ -161,20 +132,34 @@ $statusBadges = [
         <!-- Stat cards -->
         <div class="row g-3 mb-4">
 
-            <?php foreach ($cards as $card): ?>
+            <?php
+            // icon and colour of each card, in the same order as $cards
+            $cardLook = [
+                ['users',   'tone-blue',   ''],
+                ['package', 'tone-green',  ''],
+                ['check',   'tone-teal',   'teal'],
+                ['inbox',   'tone-amber',  'amber'],
+                ['heart',   'tone-coral',  'coral'],
+                ['star',    'tone-violet', 'violet']
+            ];
+            ?>
+
+            <?php foreach ($cards as $index => $card): ?>
+
+                <?php $look = $cardLook[$index] ?? ['grid', 'tone-green', '']; ?>
 
                 <div class="col-6 col-lg-4">
 
-                    <div class="card shadow-sm border-0 h-100">
+                    <div class="card shadow-sm border-0 stat-card <?= $look[1] ?>">
 
-                        <div class="card-body">
+                        <span class="stat-icon <?= $look[2] ?>"><?= icon($look[0], 26) ?></span>
 
-                            <div class="text-muted small">
+                        <div>
+
+                            <div class="stat-number"><?= (int) $card[1] ?></div>
+
+                            <div class="stat-label fw-semibold">
                                 <?= htmlspecialchars($card[0]) ?>
-                            </div>
-
-                            <div class="display-6 fw-bold text-success">
-                                <?= (int) $card[1] ?>
                             </div>
 
                             <div class="small text-muted">
@@ -193,7 +178,7 @@ $statusBadges = [
 
 
         <!-- Donations -->
-        <div class="card shadow-sm border-0 mb-4">
+        <div class="card shadow-sm border-0 mb-4 admin-section tone-green">
 
             <div class="card-body">
 
@@ -272,7 +257,7 @@ $statusBadges = [
 
 
         <!-- Feedback -->
-        <div class="card shadow-sm border-0 mb-4">
+        <div class="card shadow-sm border-0 mb-4 admin-section tone-amber">
 
             <div class="card-body">
 
@@ -343,7 +328,7 @@ $statusBadges = [
 
 
         <!-- Users -->
-        <div class="card shadow-sm border-0">
+        <div class="card shadow-sm border-0 admin-section tone-blue">
 
             <div class="card-body">
 
