@@ -1,6 +1,4 @@
-# AI Log
 
-This file records how I used AI tools in this project. For each big feature I write the prompt, what the AI gave me, and what I changed and why.
 
 # AI Log
 
