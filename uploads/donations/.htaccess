@@ -1,0 +1,7 @@
+# Never run PHP files inside the uploads folder
+<FilesMatch "\.(php|phtml|php3|php4|php5|phar)$">
+    Require all denied
+</FilesMatch>
+
+# Do not show the list of files in this folder
+Options -Indexes
