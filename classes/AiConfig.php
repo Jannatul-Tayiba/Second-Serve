@@ -1,6 +1,8 @@
 <?php
 
-
+// Loads the settings of the AI assistant from config/ai.php.
+// If the file is missing or switched off, load() returns null
+// and the rule-based assistant is used.
 
 class AiConfig {
 
@@ -20,10 +22,12 @@ class AiConfig {
 
         $key = $config['api_key'] ?? '';
 
+        // The example key means "not set up yet"
         if (!is_string($key) || $key === '' || strpos($key, 'PASTE') !== false) {
             return null;
         }
 
+        // Values that are missing get a safe default
         return $config + [
             'model' => 'openai/gpt-4o-mini',
             'timeout' => 25,

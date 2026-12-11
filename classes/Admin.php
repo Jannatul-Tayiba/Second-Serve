@@ -8,10 +8,12 @@ class Admin {
         $this->conn = $db;
     }
 
+    // Numbers for the dashboard cards
     public function getStats() {
 
         $stats = [];
 
+        // Users: total, donors and recipients
         $row = $this->conn->query(
             "SELECT COUNT(*) AS total,
                     COALESCE(SUM(role = 'donor'), 0) AS donors,
@@ -23,6 +25,7 @@ class Admin {
         $stats['donors'] = (int) $row['donors'];
         $stats['recipients'] = (int) $row['recipients'];
 
+        // Donations: total and completed
         $row = $this->conn->query(
             "SELECT COUNT(*) AS total,
                     COALESCE(SUM(status = 'completed'), 0) AS completed
@@ -32,16 +35,19 @@ class Admin {
         $stats['total_donations'] = (int) $row['total'];
         $stats['completed_donations'] = (int) $row['completed'];
 
+        // Requests waiting for a donor's decision
         $stats['pending_requests'] = (int) $this->conn->query(
             "SELECT COUNT(*) FROM donation_requests WHERE status = 'pending'"
         )->fetchColumn();
 
+        // Food rescued = portions in completed pickups
         $stats['food_rescued'] = (int) $this->conn->query(
             "SELECT COALESCE(SUM(requested_quantity), 0)
              FROM donation_requests
              WHERE status = 'completed'"
         )->fetchColumn();
 
+        // Feedback: how many and the average rating
         $row = $this->conn->query(
             "SELECT COUNT(*) AS total,
                     COALESCE(AVG(rating), 0) AS average
@@ -54,6 +60,7 @@ class Admin {
         return $stats;
     }
 
+    // Latest donations with their donor and category
     public function getRecentDonations($limit = 20) {
 
         $query = "SELECT donations.id,
@@ -78,6 +85,7 @@ class Admin {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    // Latest feedback with who wrote it and for which food
     public function getRecentFeedback($limit = 20) {
 
         $query = "SELECT feedback.rating,
@@ -101,6 +109,7 @@ class Admin {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    // Newest users
     public function getRecentUsers($limit = 10) {
 
         $query = "SELECT id, name, email, role, created_at
@@ -115,12 +124,14 @@ class Admin {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    // Remove a donation together with its requests and feedback
     public function removeDonation($donationId) {
 
         try {
 
             $this->conn->beginTransaction();
 
+            // Find and lock the donation
             $stmt = $this->conn->prepare(
                 "SELECT id, user_id, food_name
                  FROM donations
@@ -136,6 +147,7 @@ class Admin {
                 throw new Exception("Donation not found.");
             }
 
+            // Tell the donor
             $donorMessage = mb_substr(
                 'Your donation "' . $donation['food_name'] . '" was removed by an admin.',
                 0,
@@ -150,6 +162,7 @@ class Admin {
                 ':message' => $donorMessage
             ]);
 
+            // Tell recipients who were waiting for this food
             $recipientMessage = mb_substr(
                 'The donation "' . $donation['food_name'] . '" you requested was removed by an admin.',
                 0,
@@ -167,6 +180,7 @@ class Admin {
                 ':donation_id' => $donationId
             ]);
 
+            // Delete rows that point to this donation first (foreign keys)
             $this->conn->prepare(
                 "DELETE FROM feedback WHERE donation_id = :id"
             )->execute([':id' => $donationId]);

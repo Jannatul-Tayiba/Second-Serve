@@ -9,11 +9,13 @@ class Feedback {
         $this->conn = $db;
     }
 
-
+    // Can this user give feedback for this donation?
+    // Only after a pickup was completed, and only the people involved.
     public function canGiveFeedback($userId, $role, $donationId) {
 
         if ($role === 'recipient') {
 
+            // The recipient must have a completed request for this food
             $query = "SELECT 1
                       FROM donation_requests
                       WHERE donation_id = :donation_id
@@ -23,6 +25,7 @@ class Feedback {
 
         } else {
 
+            // The donor must own this food and have a completed request
             $query = "SELECT 1
                       FROM donations d
                       INNER JOIN donation_requests dr
@@ -43,6 +46,7 @@ class Feedback {
         return $stmt->fetch() !== false;
     }
 
+    // Save the feedback
     public function create($userId, $donationId, $rating, $comment) {
 
         $query = "INSERT INTO " . $this->table . "

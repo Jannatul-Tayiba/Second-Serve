@@ -5,6 +5,7 @@ class User {
     private $conn;
     private $table = "users";
 
+    
     public function __construct($db) {
         $this->conn = $db;
     }
@@ -12,7 +13,7 @@ class User {
     public function emailExists($email) {
 
         $query = "SELECT id FROM " . $this->table .
-                 " WHERE email = :email";
+                " WHERE email = :email";
 
         $stmt = $this->conn->prepare($query);
         $stmt->bindParam(":email", $email);
@@ -26,9 +27,9 @@ class User {
         $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
         $query = "INSERT INTO " . $this->table .
-                 " (name, email, password, phone, address, role)
-                 VALUES
-                 (:name, :email, :password, :phone, :address, :role)";
+                " (name, email, password, phone, address, role)
+                VALUES
+                (:name, :email, :password, :phone, :address, :role)";
 
         $stmt = $this->conn->prepare($query);
 
@@ -45,7 +46,7 @@ class User {
     public function findByEmail($email) {
 
         $query = "SELECT * FROM " . $this->table .
-                 " WHERE email = :email LIMIT 1";
+                " WHERE email = :email LIMIT 1";
 
         $stmt = $this->conn->prepare($query);
         $stmt->bindParam(":email", $email);
@@ -57,8 +58,8 @@ class User {
     public function findById($id) {
 
         $query = "SELECT id, name, email, password, phone, address, role
-                  FROM " . $this->table .
-                 " WHERE id = :id LIMIT 1";
+                FROM " . $this->table .
+                " WHERE id = :id LIMIT 1";
 
         $stmt = $this->conn->prepare($query);
         $stmt->bindParam(":id", $id, PDO::PARAM_INT);
@@ -70,8 +71,8 @@ class User {
     public function updateProfile($id, $name, $phone, $address) {
 
         $query = "UPDATE " . $this->table .
-                 " SET name = :name, phone = :phone, address = :address
-                   WHERE id = :id";
+                " SET name = :name, phone = :phone, address = :address
+                WHERE id = :id";
 
         $stmt = $this->conn->prepare($query);
 
@@ -88,8 +89,8 @@ class User {
         $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
 
         $query = "UPDATE " . $this->table .
-                 " SET password = :password
-                   WHERE id = :id";
+                " SET password = :password
+                WHERE id = :id";
 
         $stmt = $this->conn->prepare($query);
 

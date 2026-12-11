@@ -9,8 +9,10 @@ class Notification {
         $this->conn = $db;
     }
 
+    // Save a new notification for one user
     public function create($userId, $message) {
 
+        // The database column holds at most 255 characters
         $message = mb_substr($message, 0, 255);
 
         $query = "INSERT INTO " . $this->table . "
@@ -26,6 +28,7 @@ class Notification {
         ]);
     }
 
+    // Get the latest notifications of a user (newest first)
     public function getForUser($userId, $limit = 50) {
 
         $query = "SELECT id, message, is_read, created_at
@@ -44,6 +47,7 @@ class Notification {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    // Count notifications that are not read yet
     public function countUnread($userId) {
 
         $query = "SELECT COUNT(*)
@@ -60,6 +64,7 @@ class Notification {
         return (int) $stmt->fetchColumn();
     }
 
+    // Mark all notifications of a user as read
     public function markAllRead($userId) {
 
         $query = "UPDATE " . $this->table . "
@@ -74,14 +79,16 @@ class Notification {
         ]);
     }
 
-
+    // Create a reminder for approved requests whose pickup time is close.
+    // Each request gets only one reminder (reminder_sent becomes 1).
     public function createPickupReminders($recipientId, $hoursBefore = 3) {
 
         try {
 
             $this->conn->beginTransaction();
 
-
+            // Approved requests with a pickup time in the next few hours.
+            // FOR UPDATE locks the rows so two page loads cannot send it twice.
             $stmt = $this->conn->prepare(
                 "SELECT dr.id, d.food_name, d.pickup_time
                  FROM donation_requests dr
