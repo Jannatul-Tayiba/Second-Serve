@@ -47,6 +47,15 @@ body.bg-light {
     background-color: var(--ss-cream) !important;
 }
 
+/* A soft coloured glow behind every page, so nothing is plain white */
+body {
+    background-image:
+        radial-gradient(900px 520px at 100% 0%, #ecf6d2 0, transparent 60%),
+        radial-gradient(800px 560px at 0% 45%, #dff0e6 0, transparent 60%),
+        radial-gradient(700px 500px at 100% 90%, #fff0d2 0, transparent 60%);
+    background-attachment: fixed;
+}
+
 ::selection {
     background: #d8f58a;
 }
@@ -752,7 +761,8 @@ a:focus-visible {
     font-weight: 700;
 }
 
-.donation-container {
+.donation-container,
+.edit-container {
     position: relative;
     overflow: hidden;
     border: 1px solid var(--ss-border);
@@ -2054,5 +2064,184 @@ a:focus-visible {
 
     .hero-search .btn {
         width: 100%;
+    }
+}
+
+
+/* ==========================================================
+   Version 4: photo banners, colour tones and status accents
+   ========================================================== */
+
+.photo-band,
+.page-band {
+    position: relative;
+    color: #ffffff;
+    padding: 56px 0 86px;
+    background-color: #0f3d2e;
+    background-size: cover;
+    background-position: center 35%;
+}
+
+.photo-band .band-title,
+.page-band .band-title {
+    color: #ffffff;
+    font-size: clamp(1.9rem, 4vw, 3rem);
+    margin: 0 0 8px;
+}
+
+.photo-band .band-text,
+.page-band .band-text {
+    color: rgba(255, 255, 255, 0.88);
+    max-width: 620px;
+    font-size: 1.05rem;
+}
+
+/* The content starts on top of the banner */
+.photo-band + .container,
+.photo-band + .page-container {
+    margin-top: -48px;
+    position: relative;
+    z-index: 2;
+}
+
+.photo-band + .container > .donation-container,
+.photo-band + .container > .edit-container {
+    margin-top: 0;
+}
+
+.edit-container {
+    background: #ffffff;
+    max-width: 760px;
+    margin: 0 auto 40px;
+    padding: 32px;
+    border-radius: 24px;
+}
+
+/* Colour tones for cards */
+.tone-green  { background: linear-gradient(150deg, #ffffff 0%, #e8f7d3 100%) !important; border-color: #cde4a4 !important; }
+.tone-amber  { background: linear-gradient(150deg, #ffffff 0%, #ffefc4 100%) !important; border-color: #f0da9c !important; }
+.tone-coral  { background: linear-gradient(150deg, #ffffff 0%, #ffe2d8 100%) !important; border-color: #f4c5b5 !important; }
+.tone-blue   { background: linear-gradient(150deg, #ffffff 0%, #dcecff 100%) !important; border-color: #b9d4f4 !important; }
+.tone-violet { background: linear-gradient(150deg, #ffffff 0%, #eae2ff 100%) !important; border-color: #d1c5f3 !important; }
+.tone-teal   { background: linear-gradient(150deg, #ffffff 0%, #d9f3ef 100%) !important; border-color: #b0e0d8 !important; }
+
+.action-tile.tone-green:hover  { border-color: #a9cf6a !important; }
+.action-tile.tone-amber:hover  { border-color: #e6c35e !important; }
+.action-tile.tone-coral:hover  { border-color: #ee9f86 !important; }
+.action-tile.tone-blue:hover   { border-color: #86b4ea !important; }
+.action-tile.tone-violet:hover { border-color: #b5a3ea !important; }
+.action-tile.tone-teal:hover   { border-color: #7fcfc2 !important; }
+
+.stat-icon.violet {
+    background: #e3d9ff;
+    color: #5b3fb0;
+}
+
+.stat-icon.teal {
+    background: #c9efe9;
+    color: #14705f;
+}
+
+/* A coloured top line and a soft tint for each status */
+.card.donation-card,
+.card.request-card,
+.card.req-card {
+    border-top: 5px solid var(--accent, #3fae78) !important;
+}
+
+.s-available,
+.s-approved   { --accent: #3fae78; background: linear-gradient(180deg, #f1fbe3, #ffffff 38%); }
+
+.s-fully_reserved,
+.s-pending    { --accent: #f0a62c; background: linear-gradient(180deg, #fff6dd, #ffffff 38%); }
+
+.s-completed  { --accent: #3b82f6; background: linear-gradient(180deg, #e8f1ff, #ffffff 38%); }
+
+.s-rejected   { --accent: #dc3545; background: linear-gradient(180deg, #ffe9ec, #ffffff 38%); }
+
+.s-expired,
+.s-cancelled  { --accent: #9aa5a0; background: linear-gradient(180deg, #eff2f0, #ffffff 38%); }
+
+/* Sections of the admin dashboard */
+.admin-section {
+    border-left: 6px solid var(--accent, #3fae78) !important;
+}
+
+.admin-section.tone-green  { --accent: #3fae78; }
+.admin-section.tone-amber  { --accent: #f0a62c; }
+.admin-section.tone-blue   { --accent: #3b82f6; }
+
+/* Small photo cards on the donor dashboard */
+.mini-food {
+    display: block;
+    height: 100%;
+    background: #ffffff;
+    border: 1px solid var(--ss-border);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: var(--ss-shadow);
+    color: var(--ss-ink);
+    text-decoration: none;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.mini-food:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--ss-shadow-hover);
+    color: var(--ss-ink);
+}
+
+.mini-food .body {
+    padding: 14px 16px;
+}
+
+.mini-food strong {
+    display: block;
+    font-size: 1rem;
+}
+
+.mini-food span {
+    font-size: 0.84rem;
+    color: var(--ss-muted);
+}
+
+/* The login and signup side photo */
+.auth-side {
+    background-size: cover;
+    background-position: center;
+}
+
+.auth-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.auth-chip {
+    background: rgba(255, 255, 255, 0.13);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 14px;
+    padding: 10px 14px;
+    color: #ffffff;
+    font-size: 0.86rem;
+}
+
+.auth-chip strong {
+    display: block;
+    color: var(--ss-lime);
+}
+
+@media (max-width: 576px) {
+
+    .photo-band,
+    .page-band {
+        padding: 38px 0 70px;
+    }
+
+    .edit-container {
+        margin: 0 12px 30px;
+        padding: 22px;
     }
 }

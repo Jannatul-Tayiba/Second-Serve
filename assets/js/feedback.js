@@ -1,13 +1,16 @@
+// Feedback form: open the form and send it with Fetch (no page reload)
 document.querySelectorAll(".feedback-box").forEach(function (box) {
 
     const toggle = box.querySelector(".feedback-toggle");
     const form = box.querySelector(".feedback-form");
     const messageBox = box.querySelector(".feedback-message");
 
+    // Feedback was already given, nothing to set up
     if (!toggle || !form) {
         return;
     }
 
+    // Show or hide the form
     toggle.addEventListener("click", function () {
         form.classList.toggle("d-none");
     });
@@ -16,6 +19,7 @@ document.querySelectorAll(".feedback-box").forEach(function (box) {
 
         event.preventDefault();
 
+        // Check in the browser before sending
         const rating = form.querySelector("[name='rating']").value;
 
         if (rating === "") {
@@ -26,6 +30,7 @@ document.querySelectorAll(".feedback-box").forEach(function (box) {
 
         const button = form.querySelector("button[type='submit']");
 
+        // Loading indicator
         button.disabled = true;
         button.innerHTML =
             '<span class="spinner-border spinner-border-sm me-1"></span>Saving...';
@@ -45,6 +50,7 @@ document.querySelectorAll(".feedback-box").forEach(function (box) {
                 throw new Error(result.message || "Request failed.");
             }
 
+            // Replace the form with a thank you message
             box.innerHTML =
                 '<span class="text-success small">Thank you for your feedback!</span>';
 
